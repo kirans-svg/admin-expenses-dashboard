@@ -8,575 +8,123 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; color: #1a1a2e; }
-
-  /* Header */
-  .header {
-    background: linear-gradient(135deg, #1e3a5f 0%, #2e6da4 100%);
-    color: #fff;
-    padding: 24px 32px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .header h1 { font-size: 22px; font-weight: 700; letter-spacing: 0.3px; }
+  .header { background: linear-gradient(135deg, #1e3a5f 0%, #2e6da4 100%); color: #fff; padding: 24px 32px; display: flex; align-items: center; justify-content: space-between; }
+  .header h1 { font-size: 22px; font-weight: 700; }
   .header .subtitle { font-size: 13px; opacity: 0.8; margin-top: 4px; }
-  .header .badge {
-    background: rgba(255,255,255,0.2);
-    border: 1px solid rgba(255,255,255,0.35);
-    border-radius: 20px;
-    padding: 6px 16px;
-    font-size: 13px;
-    font-weight: 600;
-  }
-
+  .header .badge { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.35); border-radius: 20px; padding: 6px 16px; font-size: 12px; font-weight: 600; }
   .container { padding: 24px 32px; max-width: 1400px; margin: 0 auto; }
-
-  /* KPI Cards */
-  .kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
-    margin-bottom: 24px;
-  }
-  .kpi-card {
-    background: #fff;
-    border-radius: 12px;
-    padding: 20px 24px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
-    border-left: 4px solid;
-    transition: transform 0.15s;
-  }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .kpi-card { background: #fff; border-radius: 12px; padding: 20px 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); border-left: 4px solid; transition: transform 0.15s; }
   .kpi-card:hover { transform: translateY(-2px); }
-  .kpi-card.blue   { border-color: #2e6da4; }
-  .kpi-card.green  { border-color: #27ae60; }
-  .kpi-card.orange { border-color: #e67e22; }
-  .kpi-card.purple { border-color: #8e44ad; }
+  .kpi-card.blue { border-color: #2e6da4; } .kpi-card.green { border-color: #27ae60; }
+  .kpi-card.orange { border-color: #e67e22; } .kpi-card.purple { border-color: #8e44ad; }
   .kpi-card .label { font-size: 12px; color: #888; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
-  .kpi-card .value { font-size: 26px; font-weight: 700; margin: 6px 0 4px; color: #1a1a2e; }
-  .kpi-card .sub   { font-size: 12px; color: #999; }
-  .kpi-card.blue   .value { color: #2e6da4; }
-  .kpi-card.green  .value { color: #27ae60; }
-  .kpi-card.orange .value { color: #e67e22; }
-  .kpi-card.purple .value { color: #8e44ad; }
-
-  /* Chart Grid */
-  .chart-grid {
-    display: grid;
-    gap: 20px;
-  }
-  .row-2 { grid-template-columns: 1fr 1fr; }
-  .row-3 { grid-template-columns: 5fr 4fr 3fr; }
+  .kpi-card .value { font-size: 26px; font-weight: 700; margin: 6px 0 4px; }
+  .kpi-card .sub { font-size: 12px; color: #999; }
+  .kpi-card.blue .value { color: #2e6da4; } .kpi-card.green .value { color: #27ae60; }
+  .kpi-card.orange .value { color: #e67e22; } .kpi-card.purple .value { color: #8e44ad; }
+  .chart-grid { display: grid; gap: 20px; }
+  .row-2 { grid-template-columns: 1fr 1fr; } .row-3 { grid-template-columns: 5fr 4fr 3fr; }
   .row-2-wide { grid-template-columns: 6fr 4fr; }
-
-  .card {
-    background: #fff;
-    border-radius: 12px;
-    padding: 20px 24px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
-  }
-  .card h3 {
-    font-size: 14px;
-    font-weight: 700;
-    color: #1a1a2e;
-    margin-bottom: 16px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #f0f0f0;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .card h3 .tag {
-    font-size: 11px;
-    background: #eef4fb;
-    color: #2e6da4;
-    padding: 2px 8px;
-    border-radius: 10px;
-    font-weight: 600;
-  }
+  .card { background: #fff; border-radius: 12px; padding: 20px 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+  .card h3 { font-size: 14px; font-weight: 700; color: #1a1a2e; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #f0f0f0; display: flex; align-items: center; gap: 8px; }
+  .card h3 .tag { font-size: 11px; background: #eef4fb; color: #2e6da4; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
   .chart-wrap { position: relative; }
-  .chart-wrap.h240 { height: 240px; }
-  .chart-wrap.h280 { height: 280px; }
-  .chart-wrap.h300 { height: 300px; }
-  .chart-wrap.h320 { height: 320px; }
-
-  /* Section divider */
-  .section-label {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: #aaa;
-    margin: 24px 0 12px;
-  }
-
-  /* Table */
+  .chart-wrap.h240 { height: 240px; } .chart-wrap.h280 { height: 280px; }
+  .chart-wrap.h300 { height: 300px; } .chart-wrap.h320 { height: 320px; }
+  .section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #aaa; margin: 24px 0 12px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th { background: #f7f9fb; color: #555; font-weight: 600; padding: 8px 10px; text-align: left; border-bottom: 2px solid #eee; font-size: 12px; }
   td { padding: 8px 10px; border-bottom: 1px solid #f5f5f5; color: #333; }
-  tr:last-child td { border-bottom: none; }
-  tr:hover td { background: #fafcff; }
-  .right { text-align: right; }
-  .bold { font-weight: 700; }
-  .pill {
-    display: inline-block;
-    padding: 2px 10px;
-    border-radius: 10px;
-    font-size: 11px;
-    font-weight: 600;
-  }
-  .pill.paid    { background: #e8f8ef; color: #27ae60; }
-  .pill.pending { background: #fff4e5; color: #e67e22; }
-
-  /* Legend */
-  .legend-list { list-style: none; font-size: 12px; }
-  .legend-list li { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-
-  /* Responsive */
-  @media (max-width: 1100px) {
-    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-    .row-3 { grid-template-columns: 1fr 1fr; }
-    .row-2, .row-2-wide { grid-template-columns: 1fr; }
-  }
+  tr:last-child td { border-bottom: none; } tr:hover td { background: #fafcff; }
+  .right { text-align: right; } .bold { font-weight: 700; }
+  @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(2,1fr); } .row-3,.row-2,.row-2-wide { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-
 <div class="header">
   <div>
-    <div class="h1">Cuemath</div>
     <h1>Admin Expenses Dashboard</h1>
-    <div class="subtitle">Financial Period: April 2026 – May 2026 &nbsp;|&nbsp; Source: Admin Expenses Apr'26 – May'26 v1.xlsx</div>
+    <div class="subtitle">Financial Period: April 2026 – May 2026 &nbsp;|&nbsp; Cuemath</div>
   </div>
-  <div class="badge">Generated: June 2026</div>
+  <div class="badge">Last updated: 17 Jun 2026, 5:50 pm</div>
 </div>
-
 <div class="container">
-
-  <!-- KPI Cards -->
   <div class="section-label">Key Metrics</div>
   <div class="kpi-grid">
-    <div class="kpi-card blue">
-      <div class="label">Grand Total (Apr + May)</div>
-      <div class="value">₹1.42 Cr</div>
-      <div class="sub">₹1,42,31,032 across all expense heads</div>
-    </div>
-    <div class="kpi-card green">
-      <div class="label">April 2026</div>
-      <div class="value">₹73.3 L</div>
-      <div class="sub">₹73,32,810 — 51.5% of total</div>
-    </div>
-    <div class="kpi-card orange">
-      <div class="label">May 2026</div>
-      <div class="value">₹68.9 L</div>
-      <div class="sub">₹68,98,222 — 48.5% of total</div>
-    </div>
-    <div class="kpi-card purple">
-      <div class="label">Total Invoices</div>
-      <div class="value">415</div>
-      <div class="sub">Consolidated across all vendors</div>
-    </div>
+    <div class="kpi-card blue"><div class="label">Grand Total (Apr + May)</div><div class="value">₹71.16 L</div><div class="sub">₹71,15,516 across all heads</div></div>
+    <div class="kpi-card green"><div class="label">April 2026</div><div class="value">₹36.66 L</div><div class="sub">51.5% of total</div></div>
+    <div class="kpi-card orange"><div class="label">May 2026</div><div class="value">₹34.49 L</div><div class="sub">48.5% of total</div></div>
+    <div class="kpi-card purple"><div class="label">Total Invoices</div><div class="value">415</div><div class="sub">Consolidated across all vendors</div></div>
   </div>
-
-  <!-- Row: GL Breakdown + Month Comparison -->
   <div class="chart-grid row-2-wide" style="margin-bottom:20px;">
-    <div class="card">
-      <h3>Expense by GL Account <span class="tag">Consolidated</span></h3>
-      <div class="chart-wrap h300">
-        <canvas id="glBar"></canvas>
-      </div>
-    </div>
-    <div class="card">
-      <h3>GL Category Split <span class="tag">Donut</span></h3>
-      <div class="chart-wrap h300">
-        <canvas id="glDonut"></canvas>
-      </div>
-    </div>
+    <div class="card"><h3>Expense by GL Account <span class="tag">Consolidated</span></h3><div class="chart-wrap h300"><canvas id="glBar"></canvas></div></div>
+    <div class="card"><h3>GL Category Split <span class="tag">Donut</span></h3><div class="chart-wrap h300"><canvas id="glDonut"></canvas></div></div>
   </div>
-
-  <!-- Row: Apr vs May by Category + Top Suppliers -->
   <div class="chart-grid row-2" style="margin-bottom:20px;">
-    <div class="card">
-      <h3>Apr vs May — Category Comparison <span class="tag">Summary</span></h3>
-      <div class="chart-wrap h280">
-        <canvas id="aprMayBar"></canvas>
-      </div>
-    </div>
-    <div class="card">
-      <h3>Top 10 Suppliers by Spend</h3>
-      <div class="chart-wrap h280">
-        <canvas id="supplierBar"></canvas>
-      </div>
-    </div>
+    <div class="card"><h3>Apr vs May — Category Comparison <span class="tag">Summary</span></h3><div class="chart-wrap h280"><canvas id="aprMayBar"></canvas></div></div>
+    <div class="card"><h3>Top 10 Suppliers by Spend</h3><div class="chart-wrap h280"><canvas id="supplierBar"></canvas></div></div>
   </div>
-
-  <!-- Row: Petty Cash + Credit Cards + Invoice Status -->
   <div class="chart-grid row-3" style="margin-bottom:20px;">
-    <div class="card">
-      <h3>Petty Cash — By Expense Type <span class="tag">₹96,605</span></h3>
-      <div class="chart-wrap h240">
-        <canvas id="pettyCashChart"></canvas>
-      </div>
-    </div>
-    <div class="card">
-      <h3>Credit Cards Breakdown</h3>
-      <div class="chart-wrap h240">
-        <canvas id="ccChart"></canvas>
-      </div>
-    </div>
-    <div class="card">
-      <h3>Invoice Status</h3>
-      <div class="chart-wrap h240">
-        <canvas id="statusChart"></canvas>
-      </div>
-    </div>
+    <div class="card"><h3>Petty Cash — By Expense Type <span class="tag">₹96,605</span></h3><div class="chart-wrap h240"><canvas id="pettyCashChart"></canvas></div></div>
+    <div class="card"><h3>Credit Cards Breakdown</h3><div class="chart-wrap h240"><canvas id="ccChart"></canvas></div></div>
+    <div class="card"><h3>Invoice Status</h3><div class="chart-wrap h240"><canvas id="statusChart"></canvas></div></div>
   </div>
-
-  <!-- Row: Top Suppliers Table -->
   <div class="chart-grid" style="margin-bottom:20px;">
-    <div class="card">
-      <h3>Top Suppliers — Spend Details</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Supplier Name</th>
-            <th class="right">Net Amount (₹)</th>
-            <th class="right">Share %</th>
-          </tr>
-        </thead>
-        <tbody id="supplierTable"></tbody>
-      </table>
+    <div class="card"><h3>Top Suppliers — Spend Details</h3>
+      <table><thead><tr><th>#</th><th>Supplier Name</th><th class="right">Net Amount (₹)</th><th class="right">Share %</th></tr></thead>
+      <tbody><tr><td>1</td><td class="bold">Urmil Gupta</td><td class="right">₹31,95,465</td><td class="right">51.5%</td></tr><tr><td>2</td><td class="bold">ASM Facility Management Services Pvt Ltd</td><td class="right">₹4,97,972</td><td class="right">8.0%</td></tr><tr><td>3</td><td class="bold">Bhagwati International</td><td class="right">₹4,30,840</td><td class="right">6.9%</td></tr><tr><td>4</td><td class="bold">Diaforaison services Private Limited</td><td class="right">₹3,90,686</td><td class="right">6.3%</td></tr><tr><td>5</td><td class="bold">Credit Card Suneel</td><td class="right">₹3,34,876</td><td class="right">5.4%</td></tr><tr><td>6</td><td class="bold">Vishwanathan Iyer</td><td class="right">₹3,30,750</td><td class="right">5.3%</td></tr><tr><td>7</td><td class="bold">Startuphuts Arena Private Limited MSME</td><td class="right">₹3,00,000</td><td class="right">4.8%</td></tr><tr><td>8</td><td class="bold">Shikha Mittal</td><td class="right">₹2,78,300</td><td class="right">4.5%</td></tr><tr><td>9</td><td class="bold">Sewak Travels Private Limited</td><td class="right">₹2,27,730</td><td class="right">3.7%</td></tr><tr><td>10</td><td class="bold">Credit Card Ravindra</td><td class="right">₹2,19,387</td><td class="right">3.5%</td></tr></tbody></table>
     </div>
   </div>
-
-  <!-- Row: GL Account Table -->
   <div class="chart-grid row-2" style="margin-bottom:20px;">
-    <div class="card">
-      <h3>GL Account Expense Summary</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>GL Account</th>
-            <th class="right">Net Amount (₹)</th>
-            <th class="right">Share %</th>
-          </tr>
-        </thead>
-        <tbody id="glTable"></tbody>
-      </table>
+    <div class="card"><h3>GL Account Expense Summary</h3>
+      <table><thead><tr><th>GL Account</th><th class="right">Net Amount (₹)</th><th class="right">Share %</th></tr></thead>
+      <tbody><tr><td>Rent Charges</td><td class="right">₹38,95,161</td><td class="right">54.7%</td></tr><tr><td>Postage and Courier</td><td class="right">₹8,21,526</td><td class="right">11.5%</td></tr><tr><td>House Keeping</td><td class="right">₹6,32,372</td><td class="right">8.9%</td></tr><tr><td>Office Expense</td><td class="right">₹6,01,830</td><td class="right">8.5%</td></tr><tr><td>Electricity Expenses</td><td class="right">₹2,60,106</td><td class="right">3.7%</td></tr><tr><td>Travelling Expenses</td><td class="right">₹2,52,536</td><td class="right">3.5%</td></tr><tr><td>Repair and maintanance</td><td class="right">₹1,44,332</td><td class="right">2.0%</td></tr><tr><td>Communication Expenses</td><td class="right">₹1,00,119</td><td class="right">1.4%</td></tr><tr><td>Software-Tech cost</td><td class="right">₹85,800</td><td class="right">1.2%</td></tr><tr><td>Leasehold Improvement</td><td class="right">₹75,325</td><td class="right">1.1%</td></tr><tr><td>Office Equipments</td><td class="right">₹66,419</td><td class="right">0.9%</td></tr><tr><td>Business Promotion Expense</td><td class="right">₹45,000</td><td class="right">0.6%</td></tr><tr><td>Branding Expenses - Others</td><td class="right">₹34,665</td><td class="right">0.5%</td></tr><tr><td>Credit Card charges</td><td class="right">₹27,038</td><td class="right">0.4%</td></tr><tr><td>Security Expenses</td><td class="right">₹25,600</td><td class="right">0.4%</td></tr><tr><td>Communication</td><td class="right">₹20,085</td><td class="right">0.3%</td></tr><tr><td>Printing and Stationery</td><td class="right">₹17,340</td><td class="right">0.2%</td></tr><tr><td>Boarding & Lodging</td><td class="right">₹9,450</td><td class="right">0.1%</td></tr><tr><td>Water Expenses</td><td class="right">₹812</td><td class="right">0.0%</td></tr></tbody></table>
     </div>
-    <div class="card">
-      <h3>Period-wise Expense Breakdown</h3>
-      <div class="chart-wrap h280">
-        <canvas id="periodBar"></canvas>
-      </div>
-    </div>
+    <div class="card"><h3>Period-wise Expense Breakdown</h3><div class="chart-wrap h280"><canvas id="periodBar"></canvas></div></div>
   </div>
-
-</div><!-- /container -->
-
+</div>
 <script>
-// ==================== DATA ====================
-const glTotals = {
-  "Rent Charges": 3895161.20,
-  "Postage and Courier": 821525.57,
-  "House Keeping": 632372.28,
-  "Office Expense": 601829.64,
-  "Electricity Expenses": 260106,
-  "Travelling Expenses": 252536,
-  "Communication Expenses": 100119.16,
-  "Software-Tech cost": 85799.77,
-  "Repair and Maintenance": 144332.10,
-  "Leasehold Improvement": 75325,
-  "Office Equipments": 66419,
-  "Business Promotion": 45000,
-  "Printing & Stationery": 17340,
-  "Credit Card Charges": 27038.08,
-  "Communication": 20085,
-  "Boarding & Lodging": 9450,
-  "Branding Expenses": 34665,
-  "Security Expenses": 25600,
-  "Water Expenses": 812
-};
-
-const topSuppliers = [
-  ["Urmil Gupta", 3195465],
-  ["ASM Facility Mgmt", 497972.28],
-  ["Bhagwati International", 430840],
-  ["Diaforaison Services", 390685.57],
-  ["Credit Card - Suneel", 334876.12],
-  ["Vishwanathan Iyer", 330750],
-  ["Startuphuts Arena", 300000],
-  ["Shikha Mittal", 278300],
-  ["Sewak Travels", 227730],
-  ["Credit Card - Ravindra", 219387.14]
-];
-
-const aprMayCategories = [
-  "Rent Charges", "House Keeping", "Postage & Courier",
-  "Office Expense", "Software-Tech", "Communication",
-  "Office Equipments", "Security", "Branding"
-];
-const aprValues = [0, 230169.65, 92735, 28670.13, 17390.84, 0, 66419, 12800, 34665];
-const mayValues = [9611.20, 267802.63, 338105, 0, 68408.93, 29797, 0, 12800, 0];
-
-const pettyCashByType = {
-  "Office Expense": 88880,
-  "Travelling Expense": 3525,
-  "Communication": 4200
-};
-
-const ccData = {
-  "Ravindra — Office Exp": 52096.34,
-  "Ravindra — Communication": 9691.34,
-  "Ravindra — Office Equip": 92535,
-  "Ravindra — Others": 65064.46,
-  "Suneel — Office Expense": 334876.12
-};
-
-const statusData = { "Paid": 410, "Unpaid": 3, "Partially Paid": 2 };
-
-const periodData = {
-  "Mar'26": 805603.38,
-  "Apr'26": 3458288.48,
-  "May'26": 2665323.94,
-  "Multi-month": 186300
-};
-
-// ==================== HELPERS ====================
+const PALETTE = ["#2e6da4","#27ae60","#e67e22","#8e44ad","#c0392b","#16a085","#d35400","#2980b9","#f39c12","#1abc9c","#e74c3c","#3498db","#9b59b6","#2ecc71","#7f8c8d","#1e8bc3","#c0392b","#34495e","#e67e22"];
 function fmtINR(n) {
-  if (n >= 10000000) return '₹' + (n / 10000000).toFixed(2) + ' Cr';
-  if (n >= 100000)   return '₹' + (n / 100000).toFixed(2) + ' L';
-  return '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+  if (n>=10000000) return '₹'+(n/10000000).toFixed(2)+' Cr';
+  if (n>=100000)   return '₹'+(n/100000).toFixed(2)+' L';
+  return '₹'+Math.round(n).toLocaleString('en-IN');
 }
-function fmtFull(n) {
-  return '₹' + Math.round(n).toLocaleString('en-IN');
-}
+function fmtFull(n) { return '₹'+Math.round(n).toLocaleString('en-IN'); }
 
-const PALETTE = [
-  '#2e6da4','#27ae60','#e67e22','#8e44ad','#c0392b',
-  '#16a085','#d35400','#2980b9','#f39c12','#1abc9c',
-  '#e74c3c','#3498db','#9b59b6','#2ecc71','#e67e22',
-  '#1e8bc3','#c0392b','#7f8c8d','#34495e'
-];
+const glLabels = ["Rent Charges","Postage and Courier","House Keeping","Office Expense","Electricity Expenses","Travelling Expenses","Repair and maintanance","Communication Expenses","Software-Tech cost","Leasehold Improvement","Office Equipments","Business Promotion Expense","Branding Expenses - Others","Credit Card charges","Security Expenses","Communication","Printing and Stationery","Boarding & Lodging","Water Expenses"];
+const glValues = [3895161.1999999993,821525.57,632372.28,601829.64,260106,252536,144332.1,100119.16,85799.76999999999,75325,66419,45000,34665,27038.080000000005,25600,20085,17340,9450,812];
+const totalGL  = 7115515.799999999;
 
-const chartDefaults = {
-  plugins: { legend: { display: false } },
-  scales: {
-    x: { grid: { display: false }, ticks: { font: { size: 11 } } },
-    y: { grid: { color: '#f0f0f0' }, ticks: { font: { size: 11 }, callback: v => fmtINR(v) } }
-  }
-};
+new Chart(document.getElementById('glBar'),{type:'bar',data:{labels:glLabels,datasets:[{data:glValues,backgroundColor:PALETTE,borderRadius:4}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+fmtFull(ctx.raw)+' ('+( ctx.raw/totalGL*100).toFixed(1)+'%)'}}},scales:{x:{grid:{color:'#f0f0f0'},ticks:{font:{size:10},callback:v=>fmtINR(v)}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
 
-// ==================== CHARTS ====================
+new Chart(document.getElementById('glDonut'),{type:'doughnut',data:{labels:glLabels,datasets:[{data:glValues,backgroundColor:PALETTE,borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right',labels:{font:{size:10},boxWidth:10,padding:8}},tooltip:{callbacks:{label:ctx=>' '+ctx.label+': '+fmtFull(ctx.raw)+' ('+( ctx.raw/totalGL*100).toFixed(1)+'%)' }}}}});
 
-// 1. GL Bar Chart
-const glLabels = Object.keys(glTotals);
-const glValues = Object.values(glTotals);
-const totalGL = glValues.reduce((a, b) => a + b, 0);
+const topCats = ["Branding Expenses - Others","Business Promotion Expense","Communication Expenses","Others","House Keeping","Office Expense","Postage and Courier","Rent Charges","Security Expenses"];
+const aprVals = [34665,45000,0,3127564.2800000003,230169.64999999997,28670.129999999997,92735,0,12800];
+const mayVals = [0,0,9712,2678527.96,267802.63,0,338105,9611.2,12800];
+new Chart(document.getElementById('aprMayBar'),{type:'bar',data:{labels:topCats,datasets:[{label:"Apr'26",data:aprVals,backgroundColor:'#2e6da4',borderRadius:3},{label:"May'26",data:mayVals,backgroundColor:'#27ae60',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'top',labels:{font:{size:11},boxWidth:12}},tooltip:{callbacks:{label:ctx=>' '+ctx.dataset.label+': '+fmtFull(ctx.raw)}}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'#f0f0f0'},ticks:{font:{size:10},callback:v=>fmtINR(v)}}}}});
 
-new Chart(document.getElementById('glBar'), {
-  type: 'bar',
-  data: {
-    labels: glLabels,
-    datasets: [{
-      data: glValues,
-      backgroundColor: PALETTE,
-      borderRadius: 4,
-      borderSkipped: false
-    }]
-  },
-  options: {
-    indexAxis: 'y',
-    responsive: true, maintainAspectRatio: false,
-    plugins: { legend: { display: false }, tooltip: {
-      callbacks: { label: ctx => ' ' + fmtFull(ctx.raw) + '  (' + (ctx.raw/totalGL*100).toFixed(1) + '%)' }
-    }},
-    scales: {
-      x: { grid: { color: '#f0f0f0' }, ticks: { font: { size: 10 }, callback: v => fmtINR(v) } },
-      y: { grid: { display: false }, ticks: { font: { size: 10 } } }
-    }
-  }
-});
+const suppLabels = ["Urmil Gupta","ASM Facility Management Services Pvt Ltd","Bhagwati International","Diaforaison services Private Limited","Credit Card Suneel","Vishwanathan Iyer","Startuphuts Arena Private Limited MSME","Shikha Mittal","Sewak Travels Private Limited","Credit Card Ravindra"];
+const suppValues = [3195465,497972.27999999997,430840,390685.56999999995,334876.12,330750,300000,278300,227730,219387.13999999998];
+new Chart(document.getElementById('supplierBar'),{type:'bar',data:{labels:suppLabels,datasets:[{data:suppValues,backgroundColor:'#2e6da4',borderRadius:3}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+fmtFull(ctx.raw)}}},scales:{x:{grid:{color:'#f0f0f0'},ticks:{font:{size:10},callback:v=>fmtINR(v)}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
 
-// 2. GL Donut
-new Chart(document.getElementById('glDonut'), {
-  type: 'doughnut',
-  data: {
-    labels: glLabels,
-    datasets: [{
-      data: glValues,
-      backgroundColor: PALETTE,
-      borderWidth: 2,
-      borderColor: '#fff'
-    }]
-  },
-  options: {
-    responsive: true, maintainAspectRatio: false,
-    cutout: '60%',
-    plugins: {
-      legend: { position: 'right', labels: { font: { size: 10 }, boxWidth: 10, padding: 8 } },
-      tooltip: { callbacks: { label: ctx => ' ' + ctx.label + ': ' + fmtFull(ctx.raw) + ' (' + (ctx.raw/totalGL*100).toFixed(1) + '%)' } }
-    }
-  }
-});
+const ptLabels = ["Office Expense","Repair and maintaince","Communication Expenses","Travelling Expenses","Repair and maintance"];
+const ptValues = [65228,3500,3947,21650,2280];
+new Chart(document.getElementById('pettyCashChart'),{type:'pie',data:{labels:ptLabels,datasets:[{data:ptValues,backgroundColor:['#2e6da4','#27ae60','#e67e22','#8e44ad'],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:10}},tooltip:{callbacks:{label:ctx=>' '+ctx.label+': '+fmtFull(ctx.raw)}}}}});
 
-// 3. Apr vs May Grouped Bar
-new Chart(document.getElementById('aprMayBar'), {
-  type: 'bar',
-  data: {
-    labels: aprMayCategories,
-    datasets: [
-      { label: "Apr'26", data: aprValues, backgroundColor: '#2e6da4', borderRadius: 3 },
-      { label: "May'26", data: mayValues, backgroundColor: '#27ae60', borderRadius: 3 }
-    ]
-  },
-  options: {
-    responsive: true, maintainAspectRatio: false,
-    plugins: { legend: { display: true, position: 'top', labels: { font: { size: 11 }, boxWidth: 12 } },
-      tooltip: { callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ' + fmtFull(ctx.raw) } }
-    },
-    scales: {
-      x: { grid: { display: false }, ticks: { font: { size: 10 } } },
-      y: { grid: { color: '#f0f0f0' }, ticks: { font: { size: 10 }, callback: v => fmtINR(v) } }
-    }
-  }
-});
+const ccLabels = ["Ravindra — Office Exp","Ravindra — Communication","Ravindra — Office Equip","Suneel — Office Expense"];
+const ccValues = [28670.129999999997,11460.16,66419,334876.12];
+new Chart(document.getElementById('ccChart'),{type:'bar',data:{labels:ccLabels,datasets:[{data:ccValues,backgroundColor:['#2980b9','#1abc9c','#3498db','#8e44ad'],borderRadius:3}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+fmtFull(ctx.raw)}}},scales:{x:{grid:{color:'#f0f0f0'},ticks:{font:{size:10},callback:v=>fmtINR(v)}},y:{grid:{display:false},ticks:{font:{size:9}}}}}});
 
-// 4. Supplier Horizontal Bar
-new Chart(document.getElementById('supplierBar'), {
-  type: 'bar',
-  data: {
-    labels: topSuppliers.map(s => s[0]),
-    datasets: [{
-      data: topSuppliers.map(s => s[1]),
-      backgroundColor: '#2e6da4',
-      borderRadius: 3
-    }]
-  },
-  options: {
-    indexAxis: 'y',
-    responsive: true, maintainAspectRatio: false,
-    plugins: { legend: { display: false },
-      tooltip: { callbacks: { label: ctx => ' ' + fmtFull(ctx.raw) } }
-    },
-    scales: {
-      x: { grid: { color: '#f0f0f0' }, ticks: { font: { size: 10 }, callback: v => fmtINR(v) } },
-      y: { grid: { display: false }, ticks: { font: { size: 10 } } }
-    }
-  }
-});
+const stLabels = ["Paid","Partially Paid","Posted","Ready for Posting","Unknown"];
+const stValues = [72,1,13,8,321];
+new Chart(document.getElementById('statusChart'),{type:'doughnut',data:{labels:stLabels,datasets:[{data:stValues,backgroundColor:['#27ae60','#e67e22','#3498db'],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:10}},tooltip:{callbacks:{label:ctx=>' '+ctx.label+': '+ctx.raw+' invoices'}}}}});
 
-// 5. Petty Cash Pie
-new Chart(document.getElementById('pettyCashChart'), {
-  type: 'pie',
-  data: {
-    labels: Object.keys(pettyCashByType),
-    datasets: [{
-      data: Object.values(pettyCashByType),
-      backgroundColor: ['#2e6da4','#27ae60','#e67e22'],
-      borderWidth: 2, borderColor: '#fff'
-    }]
-  },
-  options: {
-    responsive: true, maintainAspectRatio: false,
-    plugins: {
-      legend: { position: 'bottom', labels: { font: { size: 11 }, boxWidth: 10 } },
-      tooltip: { callbacks: { label: ctx => ' ' + ctx.label + ': ' + fmtFull(ctx.raw) } }
-    }
-  }
-});
-
-// 6. Credit Card Stacked
-new Chart(document.getElementById('ccChart'), {
-  type: 'bar',
-  data: {
-    labels: Object.keys(ccData),
-    datasets: [{
-      data: Object.values(ccData),
-      backgroundColor: ['#2980b9','#1abc9c','#3498db','#2e6da4','#8e44ad'],
-      borderRadius: 3
-    }]
-  },
-  options: {
-    indexAxis: 'y',
-    responsive: true, maintainAspectRatio: false,
-    plugins: { legend: { display: false },
-      tooltip: { callbacks: { label: ctx => ' ' + fmtFull(ctx.raw) } }
-    },
-    scales: {
-      x: { grid: { color: '#f0f0f0' }, ticks: { font: { size: 10 }, callback: v => fmtINR(v) } },
-      y: { grid: { display: false }, ticks: { font: { size: 9 } } }
-    }
-  }
-});
-
-// 7. Invoice Status Doughnut
-new Chart(document.getElementById('statusChart'), {
-  type: 'doughnut',
-  data: {
-    labels: Object.keys(statusData),
-    datasets: [{
-      data: Object.values(statusData),
-      backgroundColor: ['#27ae60','#e67e22','#3498db'],
-      borderWidth: 2, borderColor: '#fff'
-    }]
-  },
-  options: {
-    responsive: true, maintainAspectRatio: false,
-    cutout: '55%',
-    plugins: {
-      legend: { position: 'bottom', labels: { font: { size: 11 }, boxWidth: 10 } },
-      tooltip: { callbacks: { label: ctx => ' ' + ctx.label + ': ' + ctx.raw + ' invoices' } }
-    }
-  }
-});
-
-// 8. Period Bar
-new Chart(document.getElementById('periodBar'), {
-  type: 'bar',
-  data: {
-    labels: Object.keys(periodData),
-    datasets: [{
-      label: 'Net Amount',
-      data: Object.values(periodData),
-      backgroundColor: ['#7f8c8d','#2e6da4','#27ae60','#e67e22'],
-      borderRadius: 4
-    }]
-  },
-  options: {
-    responsive: true, maintainAspectRatio: false,
-    plugins: { legend: { display: false },
-      tooltip: { callbacks: { label: ctx => ' ' + fmtFull(ctx.raw) } }
-    },
-    scales: {
-      x: { grid: { display: false }, ticks: { font: { size: 12 } } },
-      y: { grid: { color: '#f0f0f0' }, ticks: { font: { size: 11 }, callback: v => fmtINR(v) } }
-    }
-  }
-});
-
-// ==================== TABLES ====================
-const totalSupp = topSuppliers.reduce((a, b) => a + b[1], 0);
-const suppTbody = document.getElementById('supplierTable');
-topSuppliers.forEach(([name, amt], i) => {
-  suppTbody.innerHTML += `<tr>
-    <td>${i + 1}</td>
-    <td class="bold">${name}</td>
-    <td class="right">${fmtFull(amt)}</td>
-    <td class="right">${(amt / totalSupp * 100).toFixed(1)}%</td>
-  </tr>`;
-});
-
-const glTbody = document.getElementById('glTable');
-const sortedGL = Object.entries(glTotals).sort((a, b) => b[1] - a[1]);
-sortedGL.forEach(([name, amt]) => {
-  glTbody.innerHTML += `<tr>
-    <td>${name}</td>
-    <td class="right">${fmtFull(amt)}</td>
-    <td class="right">${(amt / totalGL * 100).toFixed(1)}%</td>
-  </tr>`;
-});
+const pLabels = ["Mar'26","Apr'26","Apr'26-Jun'26","Feb'26-Mar'26","May'26","Mar'26-Apr'26"];
+const pValues = [805603.3799999999,3458288.4800000004,75000,105300,2665323.9399999995,6000];
+new Chart(document.getElementById('periodBar'),{type:'bar',data:{labels:pLabels,datasets:[{label:'Net Amount',data:pValues,backgroundColor:['#7f8c8d','#2e6da4','#27ae60','#e67e22','#8e44ad'],borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+fmtFull(ctx.raw)}}},scales:{x:{grid:{display:false},ticks:{font:{size:12}}},y:{grid:{color:'#f0f0f0'},ticks:{font:{size:11},callback:v=>fmtINR(v)}}}}});
 </script>
 </body>
 </html>
