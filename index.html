@@ -8,11 +8,26 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; color: #1a1a2e; }
-  .header { background: linear-gradient(135deg, #1e3a5f 0%, #2e6da4 100%); color: #fff; padding: 24px 32px; display: flex; align-items: center; justify-content: space-between; }
+
+  /* Header */
+  .header { background: linear-gradient(135deg, #1e3a5f 0%, #2e6da4 100%); color: #fff; padding: 20px 32px; display: flex; align-items: center; justify-content: space-between; }
   .header h1 { font-size: 22px; font-weight: 700; }
   .header .subtitle { font-size: 13px; opacity: 0.8; margin-top: 4px; }
-  .header .badge { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.35); border-radius: 20px; padding: 6px 16px; font-size: 12px; font-weight: 600; }
+  .header .badge { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.35); border-radius: 20px; padding: 6px 16px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+
+  /* Tabs */
+  .tab-bar { background: #1e3a5f; display: flex; padding: 0 32px; gap: 4px; }
+  .tab-btn { padding: 12px 24px; color: rgba(255,255,255,0.6); font-size: 14px; font-weight: 600; cursor: pointer; border: none; background: transparent; border-bottom: 3px solid transparent; transition: all 0.2s; }
+  .tab-btn:hover { color: #fff; }
+  .tab-btn.active { color: #fff; border-bottom-color: #4da6ff; }
+
+  /* Tab panels */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
   .container { padding: 24px 32px; max-width: 1400px; margin: 0 auto; }
+
+  /* KPI Cards */
   .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
   .kpi-card { background: #fff; border-radius: 12px; padding: 20px 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); border-left: 4px solid; transition: transform 0.15s; }
   .kpi-card:hover { transform: translateY(-2px); }
@@ -23,6 +38,8 @@
   .kpi-card .sub { font-size: 12px; color: #999; }
   .kpi-card.blue .value { color: #2e6da4; } .kpi-card.green .value { color: #27ae60; }
   .kpi-card.orange .value { color: #e67e22; } .kpi-card.purple .value { color: #8e44ad; }
+
+  /* Chart grid */
   .chart-grid { display: grid; gap: 20px; }
   .row-2 { grid-template-columns: 1fr 1fr; } .row-3 { grid-template-columns: 5fr 4fr 3fr; }
   .row-2-wide { grid-template-columns: 6fr 4fr; }
@@ -31,24 +48,70 @@
   .card h3 .tag { font-size: 11px; background: #eef4fb; color: #2e6da4; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
   .chart-wrap { position: relative; }
   .chart-wrap.h240 { height: 240px; } .chart-wrap.h280 { height: 280px; }
-  .chart-wrap.h300 { height: 300px; } .chart-wrap.h320 { height: 320px; }
+  .chart-wrap.h300 { height: 300px; }
   .section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #aaa; margin: 24px 0 12px; }
+
+  /* Tables (shared) */
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th { background: #f7f9fb; color: #555; font-weight: 600; padding: 8px 10px; text-align: left; border-bottom: 2px solid #eee; font-size: 12px; }
+  th { background: #f7f9fb; color: #555; font-weight: 600; padding: 9px 10px; text-align: left; border-bottom: 2px solid #eee; font-size: 12px; white-space: nowrap; cursor: pointer; user-select: none; }
+  th:hover { background: #eef4fb; }
+  th.sort-asc::after { content: ' ▲'; font-size: 10px; }
+  th.sort-desc::after { content: ' ▼'; font-size: 10px; }
   td { padding: 8px 10px; border-bottom: 1px solid #f5f5f5; color: #333; }
   tr:last-child td { border-bottom: none; } tr:hover td { background: #fafcff; }
   .right { text-align: right; } .bold { font-weight: 700; }
-  @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(2,1fr); } .row-3,.row-2,.row-2-wide { grid-template-columns: 1fr; } }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+  .pill.paid    { background: #e8f8ef; color: #27ae60; }
+  .pill.unpaid  { background: #fdf0e8; color: #e67e22; }
+  .pill.partial { background: #eef4fb; color: #2e6da4; }
+
+  /* Consolidated tab toolbar */
+  .toolbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .toolbar input, .toolbar select {
+    padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;
+    font-size: 13px; color: #333; background: #fff; outline: none;
+  }
+  .toolbar input { width: 260px; }
+  .toolbar input:focus, .toolbar select:focus { border-color: #2e6da4; }
+  .toolbar .count-badge { margin-left: auto; font-size: 13px; color: #888; font-weight: 600; }
+  .toolbar .total-badge { font-size: 13px; color: #2e6da4; font-weight: 700; }
+
+  /* Consolidated table wrapper */
+  .table-wrap { overflow-x: auto; max-height: 600px; overflow-y: auto; border-radius: 8px; border: 1px solid #eee; }
+  .table-wrap table { min-width: 1100px; }
+  .table-wrap thead th { position: sticky; top: 0; z-index: 2; }
+
+  /* Summary strip */
+  .summary-strip { display: flex; gap: 24px; background: #eef4fb; border-radius: 8px; padding: 12px 20px; margin-bottom: 16px; flex-wrap: wrap; }
+  .summary-strip .s-item { display: flex; flex-direction: column; }
+  .summary-strip .s-label { font-size: 11px; color: #888; font-weight: 600; text-transform: uppercase; }
+  .summary-strip .s-value { font-size: 16px; font-weight: 700; color: #2e6da4; }
+
+  @media (max-width: 1100px) {
+    .kpi-grid { grid-template-columns: repeat(2,1fr); }
+    .row-3,.row-2,.row-2-wide { grid-template-columns: 1fr; }
+    .toolbar input { width: 100%; }
+  }
 </style>
 </head>
 <body>
+
 <div class="header">
   <div>
     <h1>Admin Expenses Dashboard</h1>
     <div class="subtitle">Financial Period: April 2026 – May 2026 &nbsp;|&nbsp; Cuemath</div>
   </div>
-  <div class="badge">Last updated: 17 Jun 2026, 5:50 pm</div>
+  <div class="badge">Last updated: 17 Jun 2026, 5:56 pm</div>
 </div>
+
+<!-- Tab Bar -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('dashboard', this)">Dashboard</button>
+  <button class="tab-btn" onclick="switchTab('consolidated', this)">Consolidated Data</button>
+</div>
+
+<!-- ===================== TAB 1: DASHBOARD ===================== -->
+<div id="tab-dashboard" class="tab-panel active">
 <div class="container">
   <div class="section-label">Key Metrics</div>
   <div class="kpi-grid">
@@ -57,25 +120,30 @@
     <div class="kpi-card orange"><div class="label">May 2026</div><div class="value">₹34.49 L</div><div class="sub">48.5% of total</div></div>
     <div class="kpi-card purple"><div class="label">Total Invoices</div><div class="value">415</div><div class="sub">Consolidated across all vendors</div></div>
   </div>
+
   <div class="chart-grid row-2-wide" style="margin-bottom:20px;">
     <div class="card"><h3>Expense by GL Account <span class="tag">Consolidated</span></h3><div class="chart-wrap h300"><canvas id="glBar"></canvas></div></div>
     <div class="card"><h3>GL Category Split <span class="tag">Donut</span></h3><div class="chart-wrap h300"><canvas id="glDonut"></canvas></div></div>
   </div>
+
   <div class="chart-grid row-2" style="margin-bottom:20px;">
     <div class="card"><h3>Apr vs May — Category Comparison <span class="tag">Summary</span></h3><div class="chart-wrap h280"><canvas id="aprMayBar"></canvas></div></div>
     <div class="card"><h3>Top 10 Suppliers by Spend</h3><div class="chart-wrap h280"><canvas id="supplierBar"></canvas></div></div>
   </div>
+
   <div class="chart-grid row-3" style="margin-bottom:20px;">
     <div class="card"><h3>Petty Cash — By Expense Type <span class="tag">₹96,605</span></h3><div class="chart-wrap h240"><canvas id="pettyCashChart"></canvas></div></div>
     <div class="card"><h3>Credit Cards Breakdown</h3><div class="chart-wrap h240"><canvas id="ccChart"></canvas></div></div>
     <div class="card"><h3>Invoice Status</h3><div class="chart-wrap h240"><canvas id="statusChart"></canvas></div></div>
   </div>
+
   <div class="chart-grid" style="margin-bottom:20px;">
     <div class="card"><h3>Top Suppliers — Spend Details</h3>
       <table><thead><tr><th>#</th><th>Supplier Name</th><th class="right">Net Amount (₹)</th><th class="right">Share %</th></tr></thead>
       <tbody><tr><td>1</td><td class="bold">Urmil Gupta</td><td class="right">₹31,95,465</td><td class="right">51.5%</td></tr><tr><td>2</td><td class="bold">ASM Facility Management Services Pvt Ltd</td><td class="right">₹4,97,972</td><td class="right">8.0%</td></tr><tr><td>3</td><td class="bold">Bhagwati International</td><td class="right">₹4,30,840</td><td class="right">6.9%</td></tr><tr><td>4</td><td class="bold">Diaforaison services Private Limited</td><td class="right">₹3,90,686</td><td class="right">6.3%</td></tr><tr><td>5</td><td class="bold">Credit Card Suneel</td><td class="right">₹3,34,876</td><td class="right">5.4%</td></tr><tr><td>6</td><td class="bold">Vishwanathan Iyer</td><td class="right">₹3,30,750</td><td class="right">5.3%</td></tr><tr><td>7</td><td class="bold">Startuphuts Arena Private Limited MSME</td><td class="right">₹3,00,000</td><td class="right">4.8%</td></tr><tr><td>8</td><td class="bold">Shikha Mittal</td><td class="right">₹2,78,300</td><td class="right">4.5%</td></tr><tr><td>9</td><td class="bold">Sewak Travels Private Limited</td><td class="right">₹2,27,730</td><td class="right">3.7%</td></tr><tr><td>10</td><td class="bold">Credit Card Ravindra</td><td class="right">₹2,19,387</td><td class="right">3.5%</td></tr></tbody></table>
     </div>
   </div>
+
   <div class="chart-grid row-2" style="margin-bottom:20px;">
     <div class="card"><h3>GL Account Expense Summary</h3>
       <table><thead><tr><th>GL Account</th><th class="right">Net Amount (₹)</th><th class="right">Share %</th></tr></thead>
@@ -84,7 +152,4711 @@
     <div class="card"><h3>Period-wise Expense Breakdown</h3><div class="chart-wrap h280"><canvas id="periodBar"></canvas></div></div>
   </div>
 </div>
+</div>
+
+<!-- ===================== TAB 2: CONSOLIDATED DATA ===================== -->
+<div id="tab-consolidated" class="tab-panel">
+<div class="container">
+  <div class="section-label">Consolidated Invoice Data</div>
+
+  <!-- Summary strip -->
+  <div class="summary-strip">
+    <div class="s-item"><div class="s-label">Total Invoices</div><div class="s-value" id="strip-count">415</div></div>
+    <div class="s-item"><div class="s-label">Total Net Amount</div><div class="s-value" id="strip-net">₹71,15,516</div></div>
+    <div class="s-item"><div class="s-label">Total Tax</div><div class="s-value" id="strip-tax">₹9,62,213</div></div>
+    <div class="s-item"><div class="s-label">Total Gross</div><div class="s-value" id="strip-gross">₹80,77,728</div></div>
+  </div>
+
+  <!-- Filters toolbar -->
+  <div class="toolbar">
+    <input type="text" id="searchInput" placeholder="Search supplier, description, invoice ID..." oninput="applyFilters()">
+    <select id="filterStatus" onchange="applyFilters()">
+      <option value="">All Statuses</option>
+      <option value="Paid">Paid</option><option value="Partially Paid">Partially Paid</option><option value="Posted">Posted</option><option value="Ready for Posting">Ready for Posting</option>
+    </select>
+    <select id="filterPeriod" onchange="applyFilters()">
+      <option value="">All Periods</option>
+      <option value="Apr'26">Apr'26</option><option value="Apr'26-Jun'26">Apr'26-Jun'26</option><option value="Feb'26-Mar'26">Feb'26-Mar'26</option><option value="Mar'26">Mar'26</option><option value="Mar'26-Apr'26">Mar'26-Apr'26</option><option value="May'26">May'26</option>
+    </select>
+    <select id="filterGL" onchange="applyFilters()">
+      <option value="">All GL Accounts</option>
+      <option value="Boarding & Lodging">Boarding & Lodging</option><option value="Branding Expenses - Others">Branding Expenses - Others</option><option value="Business Promotion Expense">Business Promotion Expense</option><option value="Communication">Communication</option><option value="Communication Expenses">Communication Expenses</option><option value="Credit Card charges">Credit Card charges</option><option value="Electricity Expenses">Electricity Expenses</option><option value="House Keeping">House Keeping</option><option value="Leasehold Improvement">Leasehold Improvement</option><option value="Office Equipments">Office Equipments</option><option value="Office Expense">Office Expense</option><option value="Postage and Courier">Postage and Courier</option><option value="Printing and Stationery">Printing and Stationery</option><option value="Rent Charges">Rent Charges</option><option value="Repair and maintanance">Repair and maintanance</option><option value="Security Expenses">Security Expenses</option><option value="Software-Tech cost">Software-Tech cost</option><option value="Travelling Expenses">Travelling Expenses</option><option value="Water Expenses">Water Expenses</option>
+    </select>
+    <button onclick="clearFilters()" style="padding:8px 14px;border:1px solid #ddd;border-radius:8px;background:#fff;cursor:pointer;font-size:13px;color:#666;">Clear</button>
+    <span class="count-badge">Showing <b id="rowCount">415</b> of 415 invoices</span>
+    <span class="total-badge" id="filteredTotal"></span>
+  </div>
+
+  <!-- Data table -->
+  <div class="table-wrap">
+    <table id="consolidatedTable">
+      <thead>
+        <tr>
+          <th onclick="sortTable(0)">Status</th>
+          <th onclick="sortTable(1)">Invoice ID</th>
+          <th onclick="sortTable(2)">Invoice Date</th>
+          <th onclick="sortTable(3)">GL Account</th>
+          <th onclick="sortTable(4)">Supplier Name</th>
+          <th onclick="sortTable(5)">Description</th>
+          <th onclick="sortTable(6)">Period</th>
+          <th class="right" onclick="sortTable(7)">Net Amount</th>
+          <th class="right" onclick="sortTable(8)">Tax</th>
+          <th class="right" onclick="sortTable(9)">Gross Amount</th>
+        </tr>
+      </thead>
+      <tbody id="consolidatedBody">
+        <tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13686</td>
+    <td>25 Mar 2026</td>
+    <td>Postage and Courier</td>
+    <td>Diaforaison services Private Limited</td>
+    <td>Internationalshipment-Mar'26</td>
+    <td>Mar'26</td>
+    <td class="right amt">₹3,02,974</td>
+    <td class="right">₹54,535</td>
+    <td class="right amt">₹3,57,509</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13734</td>
+    <td>01 Apr 2026</td>
+    <td>Rent Charges</td>
+    <td>Startuphuts Arena Private Limited MSME</td>
+    <td>Bengaluru Office Rent - Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,50,000</td>
+    <td class="right">₹27,000</td>
+    <td class="right amt">₹1,77,000</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13735</td>
+    <td>01 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Providers MSME</td>
+    <td>House keeping Item Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹30,435</td>
+    <td class="right">₹5,421</td>
+    <td class="right amt">₹35,857</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13736</td>
+    <td>01 Apr 2026</td>
+    <td>Rent Charges</td>
+    <td>Shikha Mittal</td>
+    <td>Gurgaon - Guest house Rent Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,39,150</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,39,150</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13737</td>
+    <td>01 Apr 2026</td>
+    <td>Rent Charges</td>
+    <td>Urmil Gupta</td>
+    <td>Ground to 2nd Floor GGN Rent Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹11,50,000</td>
+    <td class="right">₹2,07,000</td>
+    <td class="right amt">₹13,57,000</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13738</td>
+    <td>01 Apr 2026</td>
+    <td>Rent Charges</td>
+    <td>Urmil Gupta</td>
+    <td>Gurgaon basement Rent Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹3,00,000</td>
+    <td class="right">₹54,000</td>
+    <td class="right amt">₹3,54,000</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13761</td>
+    <td>03 Apr 2026</td>
+    <td>Communication Expenses</td>
+    <td>Bharti Airtel Limited BLR</td>
+    <td>Airtel Banglore Mobile Bill Mar'26</td>
+    <td>Mar'26</td>
+    <td class="right amt">₹8,213</td>
+    <td class="right">₹1,478</td>
+    <td class="right amt">₹9,691</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13763</td>
+    <td>01 Apr 2026</td>
+    <td>House Keeping</td>
+    <td>ASM Facility Management Services Pvt Ltd</td>
+    <td>Office Boy for BLR Mar'26</td>
+    <td>Mar'26</td>
+    <td class="right amt">₹30,055</td>
+    <td class="right">₹5,410</td>
+    <td class="right amt">₹35,465</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13764</td>
+    <td>01 Apr 2026</td>
+    <td>House Keeping</td>
+    <td>ASM Facility Management Services Pvt Ltd</td>
+    <td>Pantry Boy & Housekeepers for HR Mar'26</td>
+    <td>Mar'26</td>
+    <td class="right amt">₹84,603</td>
+    <td class="right">₹15,229</td>
+    <td class="right amt">₹99,831</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13765</td>
+    <td>01 Apr 2026</td>
+    <td>House Keeping</td>
+    <td>ASM Facility Management Services Pvt Ltd</td>
+    <td>Security Guard for Mar'26</td>
+    <td>Mar'26</td>
+    <td class="right amt">₹1,11,256</td>
+    <td class="right">₹20,026</td>
+    <td class="right amt">₹1,31,282</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13766</td>
+    <td>03 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Sai Lucky General Store</td>
+    <td>Pantry items 1st Floor -Mar'26</td>
+    <td>Mar'26</td>
+    <td class="right amt">₹6,149</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹6,149</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13767</td>
+    <td>31 Mar 2026</td>
+    <td>Rent Charges</td>
+    <td>INNOVATIVE RETAIL CONCEPTS PVT LTD</td>
+    <td>Vending Machine Rent Invoice- Mar'26</td>
+    <td>Mar'26</td>
+    <td class="right amt">₹7,500</td>
+    <td class="right">₹1,350</td>
+    <td class="right amt">₹8,850</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13768</td>
+    <td>03 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Sai Lucky General Store</td>
+    <td>Pantry items Basement Floor -Mar'26</td>
+    <td>Mar'26</td>
+    <td class="right amt">₹25,111</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹25,111</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13769</td>
+    <td>03 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Sai Lucky General Store</td>
+    <td>Pantry items Ground Floor -Mar'26</td>
+    <td>Mar'26</td>
+    <td class="right amt">₹4,222</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹4,222</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13770</td>
+    <td>03 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Sai Lucky General Store</td>
+    <td>Pantry items 2nd Floor -Mar'26</td>
+    <td>Mar'26</td>
+    <td class="right amt">₹6,148</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹6,148</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13771</td>
+    <td>01 Apr 2026</td>
+    <td>Rent Charges</td>
+    <td>Vishwanathan Iyer</td>
+    <td>Bangalore Guest House Rent-Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,65,375</td>
+    <td class="right">₹29,768</td>
+    <td class="right amt">₹1,95,143</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13772</td>
+    <td>01 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Resident welfare association</td>
+    <td>Community service Apr'26-Jun'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹2,250</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹2,250</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13776</td>
+    <td>06 Apr 2026</td>
+    <td>Communication Expenses</td>
+    <td>Bharti Airtel Limited BLR</td>
+    <td>Broadband charges Banglore Mar'26-Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,499</td>
+    <td class="right">₹270</td>
+    <td class="right amt">₹1,769</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13860</td>
+    <td>04 Apr 2026</td>
+    <td>Travelling Expenses</td>
+    <td>Sewak Travels Private Limited</td>
+    <td>Rental service Mar'26-Ineligible</td>
+    <td>Mar'26</td>
+    <td class="right amt">₹2,806</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹2,806</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13860</td>
+    <td>04 Apr 2026</td>
+    <td>Travelling Expenses</td>
+    <td>Sewak Travels Private Limited</td>
+    <td>Rental service Mar'26-Ineligible</td>
+    <td>Mar'26</td>
+    <td class="right amt">₹2,806</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹2,806</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13860</td>
+    <td>04 Apr 2026</td>
+    <td>Travelling Expenses</td>
+    <td>Sewak Travels Private Limited</td>
+    <td>Rental Charges-Mar'26</td>
+    <td>Mar'26</td>
+    <td class="right amt">₹1,16,770</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,16,770</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13893</td>
+    <td>09 Apr 2026</td>
+    <td>Communication Expenses</td>
+    <td>Bharti Airtel Ltd GGN</td>
+    <td>AirtelbackupInternet-Apr'26-Jun'26</td>
+    <td>Apr'26-Jun'26</td>
+    <td class="right amt">₹75,000</td>
+    <td class="right">₹13,500</td>
+    <td class="right amt">₹88,500</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13910</td>
+    <td>11 Apr 2026</td>
+    <td>Business Promotion Expense</td>
+    <td>S.S Audio Visual Systems</td>
+    <td>sound system-Townhall-11Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹32,000</td>
+    <td class="right">₹5,760</td>
+    <td class="right amt">₹37,760</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13911</td>
+    <td>03 Apr 2026</td>
+    <td>Postage and Courier</td>
+    <td>Bhagwati International</td>
+    <td>International Courier -Mar'26</td>
+    <td>Mar'26</td>
+    <td class="right amt">₹30,550</td>
+    <td class="right">₹5,499</td>
+    <td class="right amt">₹36,049</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13912</td>
+    <td>03 Apr 2026</td>
+    <td>Postage and Courier</td>
+    <td>Bhagwati International</td>
+    <td>Domestic Courier -Mar'26</td>
+    <td>Mar'26</td>
+    <td class="right amt">₹62,185</td>
+    <td class="right">₹11,193</td>
+    <td class="right amt">₹73,378</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13931</td>
+    <td>01 Apr 2026</td>
+    <td>House Keeping</td>
+    <td>ASM Facility Management Services Pvt Ltd</td>
+    <td>Housekeepers (Phoolmati Arrear) Mar'26</td>
+    <td>Mar'26</td>
+    <td class="right amt">₹4,256</td>
+    <td class="right">₹766</td>
+    <td class="right amt">₹5,022</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13935</td>
+    <td>15 Apr 2026</td>
+    <td>Repair and maintanance</td>
+    <td>A K Infoways</td>
+    <td>PurchaseCTypeCablefor MacBook Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹7,627</td>
+    <td class="right">₹1,373</td>
+    <td class="right amt">₹9,000</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13965</td>
+    <td>20 Apr 2026</td>
+    <td>Business Promotion Expense</td>
+    <td>S.S Audio Visual Systems</td>
+    <td>Sound system-Annual Award-19Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹13,000</td>
+    <td class="right">₹2,340</td>
+    <td class="right amt">₹15,340</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13979</td>
+    <td>23 Apr 2026</td>
+    <td>Printing and Stationery</td>
+    <td>Black Toner Cartridge Fine</td>
+    <td>PrinterRepair&HPCartridgeRefillingApr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹2,560</td>
+    <td class="right">₹461</td>
+    <td class="right amt">₹3,021</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13980</td>
+    <td>23 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Technomirasis Security Systems</td>
+    <td>Fire ExtinguishCylinderRefilling Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹13,700</td>
+    <td class="right">₹2,466</td>
+    <td class="right amt">₹16,166</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13990</td>
+    <td>15 Apr 2026</td>
+    <td>Electricity Expenses</td>
+    <td>Urmil Gupta</td>
+    <td>Electricity Charges for Feb'26 & Mar'26</td>
+    <td>Feb'26-Mar'26</td>
+    <td class="right amt">₹1,05,300</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,05,300</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13991</td>
+    <td>27 Apr 2026</td>
+    <td>Branding Expenses - Others</td>
+    <td>Print Space India</td>
+    <td>Printing Trophy & Certificates Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹25,915</td>
+    <td class="right">₹4,665</td>
+    <td class="right amt">₹30,580</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13992</td>
+    <td>27 Apr 2026</td>
+    <td>Branding Expenses - Others</td>
+    <td>Print Space India</td>
+    <td>CR Puzzle Card Booklet Use in US Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹8,750</td>
+    <td class="right">₹1,575</td>
+    <td class="right amt">₹10,325</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13995</td>
+    <td>17 Apr 2026</td>
+    <td>Rent Charges</td>
+    <td>Muhavra Enterprises Pvt. Ltd. MSME (GGN)</td>
+    <td>Coffee Machine Rental(GGN)- Ap'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹46,500</td>
+    <td class="right">₹8,370</td>
+    <td class="right amt">₹54,870</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>13996</td>
+    <td>17 Apr 2026</td>
+    <td>Rent Charges</td>
+    <td>Muhavra Enterprises Pvt. Ltd. MSME(BLR)</td>
+    <td>Coffee Machine Rental(BLR)- Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹10,000</td>
+    <td class="right">₹1,800</td>
+    <td class="right amt">₹11,800</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14001</td>
+    <td>30 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Providers MSME</td>
+    <td>House keeping Item Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹24,835</td>
+    <td class="right">₹4,428</td>
+    <td class="right amt">₹29,264</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14003</td>
+    <td>30 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Urmil Gupta</td>
+    <td>Generator Diesel Exp Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹10,000</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹10,000</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14004</td>
+    <td>30 Apr 2026</td>
+    <td>Security Expenses</td>
+    <td>Urmil Gupta</td>
+    <td>Building Maintenance charges Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹12,800</td>
+    <td class="right">₹2,304</td>
+    <td class="right amt">₹15,104</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14029</td>
+    <td>01 May 2026</td>
+    <td>Rent Charges</td>
+    <td>Shikha Mittal</td>
+    <td>Gurgaon - Guest house Rent May'26</td>
+    <td>May'26</td>
+    <td class="right amt">₹1,39,150</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,39,150</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14030</td>
+    <td>01 May 2026</td>
+    <td>Rent Charges</td>
+    <td>Startuphuts Arena Private Limited MSME</td>
+    <td>Bengaluru Office Rent - May'26</td>
+    <td>May'26</td>
+    <td class="right amt">₹1,50,000</td>
+    <td class="right">₹27,000</td>
+    <td class="right amt">₹1,77,000</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14034</td>
+    <td>30 Apr 2026</td>
+    <td>House Keeping</td>
+    <td>Sudama</td>
+    <td>Housekeeping  charges for Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹22,400</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹22,400</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14035</td>
+    <td>30 Apr 2026</td>
+    <td>House Keeping</td>
+    <td>Sarita</td>
+    <td>Housekeeping  charges for Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹22,400</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹22,400</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14043</td>
+    <td>30 Apr 2026</td>
+    <td>Printing and Stationery</td>
+    <td>Perfect Star</td>
+    <td>Printing & Stationery-Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹14,780</td>
+    <td class="right">₹2,656</td>
+    <td class="right amt">₹17,436</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14044</td>
+    <td>30 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Sonheri Enterprise MSME</td>
+    <td>Purchase water bottle--Ineligible ITC</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹294</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹294</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14044</td>
+    <td>30 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Sonheri Enterprise MSME</td>
+    <td>Purchase water bottle--Ineligible ITC</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹294</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹294</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14044</td>
+    <td>30 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Sonheri Enterprise MSME</td>
+    <td>20L water bottle-Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹11,775</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹11,775</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14045</td>
+    <td>01 May 2026</td>
+    <td>Rent Charges</td>
+    <td>Vishwanathan Iyer</td>
+    <td>Bangalore Guest House Rent-May'26</td>
+    <td>May'26</td>
+    <td class="right amt">₹1,65,375</td>
+    <td class="right">₹29,768</td>
+    <td class="right amt">₹1,95,143</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14046</td>
+    <td>04 May 2026</td>
+    <td>Travelling Expenses</td>
+    <td>Sewak Travels Private Limited</td>
+    <td>Rental service Apr'26-Ineligible</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹2,419</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹2,419</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14046</td>
+    <td>04 May 2026</td>
+    <td>Travelling Expenses</td>
+    <td>Sewak Travels Private Limited</td>
+    <td>Rental service Apr'26-Ineligible</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹2,419</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹2,419</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14046</td>
+    <td>04 May 2026</td>
+    <td>Travelling Expenses</td>
+    <td>Sewak Travels Private Limited</td>
+    <td>Rental Charges-Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,00,510</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,00,510</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14051</td>
+    <td>30 Apr 2026</td>
+    <td>House Keeping</td>
+    <td>Guddi</td>
+    <td>Housekeeping  charges for Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹22,400</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹22,400</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14052</td>
+    <td>05 May 2026</td>
+    <td>Office Expense</td>
+    <td>Plants House</td>
+    <td>Plant Maintenance Mar'26 & Apr'26</td>
+    <td>Mar'26-Apr'26</td>
+    <td class="right amt">₹6,000</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹6,000</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14053</td>
+    <td>01 May 2026</td>
+    <td>Rent Charges</td>
+    <td>Urmil Gupta</td>
+    <td>Gurgaon basement Rent May'26</td>
+    <td>May'26</td>
+    <td class="right amt">₹3,00,000</td>
+    <td class="right">₹54,000</td>
+    <td class="right amt">₹3,54,000</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14054</td>
+    <td>01 May 2026</td>
+    <td>Rent Charges</td>
+    <td>Urmil Gupta</td>
+    <td>Ground to 2nd Floor GGN Rent May'26</td>
+    <td>May'26</td>
+    <td class="right amt">₹11,50,000</td>
+    <td class="right">₹2,07,000</td>
+    <td class="right amt">₹13,57,000</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14058</td>
+    <td>30 Apr 2026</td>
+    <td>Rent Charges</td>
+    <td>INNOVATIVE RETAIL CONCEPTS PVT LTD</td>
+    <td>Vending Machine Rent Invoice- Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹7,500</td>
+    <td class="right">₹1,350</td>
+    <td class="right amt">₹8,850</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14095</td>
+    <td>01 May 2026</td>
+    <td>House Keeping</td>
+    <td>ASM Facility Management Services Pvt Ltd</td>
+    <td>Office Boy for BLR Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹33,219</td>
+    <td class="right">₹5,979</td>
+    <td class="right amt">₹39,198</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14097</td>
+    <td>01 May 2026</td>
+    <td>House Keeping</td>
+    <td>ASM Facility Management Services Pvt Ltd</td>
+    <td>Security Guard for Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,09,080</td>
+    <td class="right">₹19,634</td>
+    <td class="right amt">₹1,28,714</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14098</td>
+    <td>01 May 2026</td>
+    <td>House Keeping</td>
+    <td>ASM Facility Management Services Pvt Ltd</td>
+    <td>Pantry Staff for HR Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹51,164</td>
+    <td class="right">₹9,209</td>
+    <td class="right amt">₹60,373</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14100</td>
+    <td>01 May 2026</td>
+    <td>House Keeping</td>
+    <td>ASM Facility Management Services Pvt Ltd</td>
+    <td>Pantry Staff for HR Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹74,340</td>
+    <td class="right">₹13,381</td>
+    <td class="right amt">₹87,721</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14126</td>
+    <td>05 May 2026</td>
+    <td>Office Expense</td>
+    <td>Sai Lucky General Store</td>
+    <td>Pantry items 1st Floor -April'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹5,315</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹5,315</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14127</td>
+    <td>05 May 2026</td>
+    <td>Office Expense</td>
+    <td>Sai Lucky General Store</td>
+    <td>Pantry items Basement Floor -Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹35,492</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹35,492</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14128</td>
+    <td>05 May 2026</td>
+    <td>Office Expense</td>
+    <td>Sai Lucky General Store</td>
+    <td>Pantry items Ground Floor -Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹8,208</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹8,208</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14129</td>
+    <td>05 May 2026</td>
+    <td>Office Expense</td>
+    <td>Sai Lucky General Store</td>
+    <td>Pantry items 2nd Floor -Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹6,175</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹6,175</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14134</td>
+    <td>05 May 2026</td>
+    <td>Repair and maintanance</td>
+    <td>SANTI ENGINEERING SERVICE</td>
+    <td>ACServicing&OtherRepairingWorks-May'26</td>
+    <td>May'26</td>
+    <td class="right amt">₹1,17,575</td>
+    <td class="right">₹21,164</td>
+    <td class="right amt">₹1,38,739</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14178</td>
+    <td>12 May 2026</td>
+    <td>Leasehold Improvement</td>
+    <td>Phool Chandra Electrician</td>
+    <td>Electricity Work in Office -May'26</td>
+    <td>May'26</td>
+    <td class="right amt">₹14,145</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹14,145</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14197</td>
+    <td>11 May 2026</td>
+    <td>Postage and Courier</td>
+    <td>Bhagwati International</td>
+    <td>Domestic Courier -Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,03,608</td>
+    <td class="right">₹18,649</td>
+    <td class="right amt">₹1,22,257</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14198</td>
+    <td>13 May 2026</td>
+    <td>Postage and Courier</td>
+    <td>Bhagwati International</td>
+    <td>International Courier -Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹2,34,497</td>
+    <td class="right">₹42,209</td>
+    <td class="right amt">₹2,76,706</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14213</td>
+    <td>05 May 2026</td>
+    <td>Repair and maintanance</td>
+    <td>GLOBAL DISTRIBUTOR</td>
+    <td>A/C Repair Guest House May'26</td>
+    <td>May'26</td>
+    <td class="right amt">₹13,350</td>
+    <td class="right">₹2,403</td>
+    <td class="right amt">₹15,753</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14299</td>
+    <td>29 May 2026</td>
+    <td>Postage and Courier</td>
+    <td>Diaforaison services Private Limited</td>
+    <td>Internationalshipment-May'26</td>
+    <td>May'26</td>
+    <td class="right amt">₹87,712</td>
+    <td class="right">₹15,788</td>
+    <td class="right amt">₹1,03,500</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14300</td>
+    <td>29 May 2026</td>
+    <td>Leasehold Improvement</td>
+    <td>Phool Chandra Electrician</td>
+    <td>Electricity Work in Office -May'26</td>
+    <td>May'26</td>
+    <td class="right amt">₹61,180</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹61,180</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14318</td>
+    <td>31 May 2026</td>
+    <td>Security Expenses</td>
+    <td>Urmil Gupta</td>
+    <td>Building Maintenance charges May'26</td>
+    <td>May'26</td>
+    <td class="right amt">₹12,800</td>
+    <td class="right">₹2,304</td>
+    <td class="right amt">₹15,104</td>
+  </tr><tr>
+    <td><span class="pill paid">Paid</span></td>
+    <td>14365</td>
+    <td>31 May 2026</td>
+    <td>Office Expense</td>
+    <td>Urmil Gupta</td>
+    <td>Water Tanks May'26</td>
+    <td>May'26</td>
+    <td class="right amt">₹4,165</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹4,165</td>
+  </tr><tr>
+    <td><span class="pill partial">Partially Paid</span></td>
+    <td>14307</td>
+    <td>29 May 2026</td>
+    <td>Electricity Expenses</td>
+    <td>Urmil Gupta</td>
+    <td>Electricity Charges for Apr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,50,400</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,50,400</td>
+  </tr><tr>
+    <td><span class="pill partial">Posted</span></td>
+    <td>14272</td>
+    <td>28 May 2026</td>
+    <td>House Keeping</td>
+    <td>Sarita</td>
+    <td>Housekeeping  charges for May'26</td>
+    <td>May'26</td>
+    <td class="right amt">₹22,400</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹22,400</td>
+  </tr><tr>
+    <td><span class="pill partial">Posted</span></td>
+    <td>14273</td>
+    <td>28 May 2026</td>
+    <td>House Keeping</td>
+    <td>Guddi</td>
+    <td>Housekeeping  charges for May'26</td>
+    <td>May'26</td>
+    <td class="right amt">₹22,400</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹22,400</td>
+  </tr><tr>
+    <td><span class="pill partial">Posted</span></td>
+    <td>14274</td>
+    <td>28 May 2026</td>
+    <td>House Keeping</td>
+    <td>Sudama</td>
+    <td>Housekeeping  charges for May'26</td>
+    <td>May'26</td>
+    <td class="right amt">₹22,400</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹22,400</td>
+  </tr><tr>
+    <td><span class="pill partial">Posted</span></td>
+    <td>14298</td>
+    <td>05 May 2026</td>
+    <td>Rent Charges</td>
+    <td>Sonia Barwal</td>
+    <td>Rent for Delhi office May26</td>
+    <td>May'26</td>
+    <td class="right amt">₹5,000</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹5,000</td>
+  </tr><tr>
+    <td><span class="pill partial">Posted</span></td>
+    <td>14328</td>
+    <td>31 May 2026</td>
+    <td>Office Expense</td>
+    <td>Sonheri Enterprise MSME</td>
+    <td>Purchase water bottle--Ineligible ITC</td>
+    <td>May'26</td>
+    <td class="right amt">₹248</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹248</td>
+  </tr><tr>
+    <td><span class="pill partial">Posted</span></td>
+    <td>14328</td>
+    <td>31 May 2026</td>
+    <td>Office Expense</td>
+    <td>Sonheri Enterprise MSME</td>
+    <td>Purchase water bottle--Ineligible ITC</td>
+    <td>May'26</td>
+    <td class="right amt">₹248</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹248</td>
+  </tr><tr>
+    <td><span class="pill partial">Posted</span></td>
+    <td>14328</td>
+    <td>31 May 2026</td>
+    <td>Office Expense</td>
+    <td>Sonheri Enterprise MSME</td>
+    <td>20L water bottle-May'26</td>
+    <td>May'26</td>
+    <td class="right amt">₹9,900</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹9,900</td>
+  </tr><tr>
+    <td><span class="pill partial">Posted</span></td>
+    <td>14390</td>
+    <td>17 Apr 2026</td>
+    <td>Leasehold Improvement</td>
+    <td>Mahek  Kraft</td>
+    <td>AllFloorOfficeRepairWorkApr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹66,170</td>
+    <td class="right">₹11,911</td>
+    <td class="right amt">₹78,081</td>
+  </tr><tr>
+    <td><span class="pill partial">Posted</span></td>
+    <td>14392</td>
+    <td>17 Apr 2026</td>
+    <td>Leasehold Improvement</td>
+    <td>Mahek  Kraft</td>
+    <td>AllFloorOfficeRepairWorkApr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹21,312</td>
+    <td class="right">₹3,836</td>
+    <td class="right amt">₹25,148</td>
+  </tr><tr>
+    <td><span class="pill partial">Posted</span></td>
+    <td>14393</td>
+    <td>16 Apr 2026</td>
+    <td>Leasehold Improvement</td>
+    <td>Mahek  Kraft</td>
+    <td>AllFloorOfficeRepairWorkApr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹61,320</td>
+    <td class="right">₹11,038</td>
+    <td class="right amt">₹72,358</td>
+  </tr><tr>
+    <td><span class="pill partial">Posted</span></td>
+    <td>14396</td>
+    <td>16 Apr 2026</td>
+    <td>Leasehold Improvement</td>
+    <td>Mahek  Kraft</td>
+    <td>AllFloorOfficeRepairWorkApr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹-61,320</td>
+    <td class="right">₹-11,038</td>
+    <td class="right amt">₹-72,358</td>
+  </tr><tr>
+    <td><span class="pill partial">Posted</span></td>
+    <td>14397</td>
+    <td>17 Apr 2026</td>
+    <td>Leasehold Improvement</td>
+    <td>Mahek  Kraft</td>
+    <td>AllFloorOfficeRepairWorkApr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹-66,170</td>
+    <td class="right">₹-11,911</td>
+    <td class="right amt">₹-78,081</td>
+  </tr><tr>
+    <td><span class="pill partial">Posted</span></td>
+    <td>14398</td>
+    <td>17 Apr 2026</td>
+    <td>Leasehold Improvement</td>
+    <td>Mahek  Kraft</td>
+    <td>AllFloorOfficeRepairWorkApr'26</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹-21,312</td>
+    <td class="right">₹-3,836</td>
+    <td class="right amt">₹-25,148</td>
+  </tr><tr>
+    <td><span class="pill partial">Ready for Posting</span></td>
+    <td>14220</td>
+    <td>26 Apr 2026</td>
+    <td>Rent Charges</td>
+    <td>Furlenco</td>
+    <td>Kayra Solid Wood 6 Seater Dining Set</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,442</td>
+    <td class="right">₹260</td>
+    <td class="right amt">₹1,701</td>
+  </tr><tr>
+    <td><span class="pill partial">Ready for Posting</span></td>
+    <td>14221</td>
+    <td>26 Apr 2026</td>
+    <td>Rent Charges</td>
+    <td>Furlenco</td>
+    <td>Kayra Solid Wood 6 Seater Dining Set</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,442</td>
+    <td class="right">₹260</td>
+    <td class="right amt">₹1,701</td>
+  </tr><tr>
+    <td><span class="pill partial">Ready for Posting</span></td>
+    <td>14222</td>
+    <td>26 Apr 2026</td>
+    <td>Rent Charges</td>
+    <td>Furlenco</td>
+    <td>Kayra Solid Wood 4 Seater Dining Set</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹961</td>
+    <td class="right">₹173</td>
+    <td class="right amt">₹1,134</td>
+  </tr><tr>
+    <td><span class="pill partial">Ready for Posting</span></td>
+    <td>14223</td>
+    <td>26 Apr 2026</td>
+    <td>Rent Charges</td>
+    <td>Furlenco</td>
+    <td>Kayra Solid Wood 6 Seater Dining Set</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,442</td>
+    <td class="right">₹260</td>
+    <td class="right amt">₹1,701</td>
+  </tr><tr>
+    <td><span class="pill partial">Ready for Posting</span></td>
+    <td>14224</td>
+    <td>26 Apr 2026</td>
+    <td>Rent Charges</td>
+    <td>Furlenco</td>
+    <td>Kayra Solid Wood 4 Seater Dining Set</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹961</td>
+    <td class="right">₹173</td>
+    <td class="right amt">₹1,134</td>
+  </tr><tr>
+    <td><span class="pill partial">Ready for Posting</span></td>
+    <td>14226</td>
+    <td>26 Apr 2026</td>
+    <td>Rent Charges</td>
+    <td>Furlenco</td>
+    <td>Kayra Solid Wood 6 Seater Dining Set</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,442</td>
+    <td class="right">₹260</td>
+    <td class="right amt">₹1,701</td>
+  </tr><tr>
+    <td><span class="pill partial">Ready for Posting</span></td>
+    <td>14227</td>
+    <td>26 Apr 2026</td>
+    <td>Rent Charges</td>
+    <td>Furlenco</td>
+    <td>Kayra Solid Wood 4 Seater Dining Set</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹961</td>
+    <td class="right">₹173</td>
+    <td class="right amt">₹1,134</td>
+  </tr><tr>
+    <td><span class="pill partial">Ready for Posting</span></td>
+    <td>14228</td>
+    <td>26 Apr 2026</td>
+    <td>Rent Charges</td>
+    <td>Furlenco</td>
+    <td>Kayra Solid Wood 4 Seater Dining Set</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹961</td>
+    <td class="right">₹173</td>
+    <td class="right amt">₹1,134</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>28 Feb 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of news paper use in center </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹300</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹300</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>31 Mar 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of news paper use in center </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹300</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹300</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>03 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of legal documents notry </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹260</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹260</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>06 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of stamp paper for legal team </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹120</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹120</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>06 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of company house stairs cleaning charges </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,000</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,000</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>09 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of water tank use in office </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,000</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,000</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>10 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of gas cylender use in 2nd floor </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,500</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,500</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>10 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of documents notry </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹50</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹50</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>11 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expense of diesel for generator use (Manan sir town hall )</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹3,000</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3,000</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>11 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of award voucher printing cost </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹700</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹700</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>11 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of snacks and cold drink use in 2nd floor for Manan sir meeting</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹887</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹887</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>14 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of garbage collection charges for office</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,500</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,500</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>14 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of clay used in center</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹270</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹270</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>14 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of some materials used in center</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹680</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹680</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>14 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of steel katori and glass used in center</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹270</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹270</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>15 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of stamp paper for legal team </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹120</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹120</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>16 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of Bindi use in center </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹80</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹80</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>18 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of water tank use in office </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,000</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,000</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>18 Apr 2026</td>
+    <td>Repair and maintanance</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of plumber work in company house kitchen area leakage and dampness</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹3,000</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3,000</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>19 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of labour charges for chair shifted by basement for center event</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹800</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹800</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>19 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of gas cylender use in company house </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,500</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,500</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>20 Apr 2026</td>
+    <td>Communication Expenses</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of company house common area electricity and internet and others work repair charges</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹3,397</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3,397</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>20 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of snacks for Akash sir and Manan sir </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹355</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹355</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>20 Apr 2026</td>
+    <td>Travelling Expenses</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of auto conveyance for snacks items pickup and drop in center </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹200</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹200</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>21 Apr 2026</td>
+    <td>Travelling Expenses</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of auto conveyance for office use only </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹200</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹200</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>23 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of company house TV recharge</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹350</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹350</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>23 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of gas cylinder refilling of ground floor</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,500</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,500</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>24 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of water tank use in office </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,000</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,000</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>27 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of M-fold tissue paper delivery charges in office </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹150</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹150</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>27 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of TT table ball use in office</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹466</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹466</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>28 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of GGN car challan filling charges </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹200</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹200</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>28 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of GGN car challan charges </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹700</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹700</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>28 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of GGN car challan charges </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹700</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹700</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>28 Apr 2026</td>
+    <td>Repair and maintanance</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of RO service on the 1st floor </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹500</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹500</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>29 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of legal documents notary and porter charges</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹210</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹210</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>30 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of water tank use in office </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,000</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,000</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>01 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of company house stairs cleaning charges </td>
+    <td>May'26</td>
+    <td class="right amt">₹1,000</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,000</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>05 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of stamp paper use in legal team </td>
+    <td>May'26</td>
+    <td class="right amt">₹120</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹120</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>07 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of garbage collection charges for company house </td>
+    <td>May'26</td>
+    <td class="right amt">₹500</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹500</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>07 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of mi phone repair use in center </td>
+    <td>May'26</td>
+    <td class="right amt">₹600</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹600</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>08 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of night shift pantry items </td>
+    <td>May'26</td>
+    <td class="right amt">₹350</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹350</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>13 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of garbage collection charges for office</td>
+    <td>May'26</td>
+    <td class="right amt">₹1,500</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,500</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>14 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of tirubble gum use in office </td>
+    <td>May'26</td>
+    <td class="right amt">₹480</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹480</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>14 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of gas cylender use in basement floor </td>
+    <td>May'26</td>
+    <td class="right amt">₹1,500</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,500</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>18 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of lemon use in office </td>
+    <td>May'26</td>
+    <td class="right amt">₹400</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹400</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>18 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of whatsapp premium sms sender license use in center</td>
+    <td>May'26</td>
+    <td class="right amt">₹299</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹299</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>19 May 2026</td>
+    <td>Communication Expenses</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of company house common area internet bill</td>
+    <td>May'26</td>
+    <td class="right amt">₹250</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹250</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>20 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of gas cylender use in the company house </td>
+    <td>May'26</td>
+    <td class="right amt">₹1,500</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,500</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>20 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of water bottle use in BLR office </td>
+    <td>May'26</td>
+    <td class="right amt">₹840</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹840</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>21 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of company house MCB box wire </td>
+    <td>May'26</td>
+    <td class="right amt">₹280</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹280</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>22 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of night shift pantry items </td>
+    <td>May'26</td>
+    <td class="right amt">₹895</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹895</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>22 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of pantry items use in company house </td>
+    <td>May'26</td>
+    <td class="right amt">₹1,001</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,001</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>22 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of gas cylender use on the 1st floor </td>
+    <td>May'26</td>
+    <td class="right amt">₹1,500</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,500</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>23 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of gas cylender use on the Ground floor </td>
+    <td>May'26</td>
+    <td class="right amt">₹1,750</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,750</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>23 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of accommodation for employees</td>
+    <td>May'26</td>
+    <td class="right amt">₹3,500</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3,500</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>23 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of Mop,Pillow and bucket use in company house </td>
+    <td>May'26</td>
+    <td class="right amt">₹2,465</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹2,465</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>25 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>If you need any information regarding this expense of Ravinder, please contact Ravinder.</td>
+    <td>May'26</td>
+    <td class="right amt">₹627</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹627</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>25 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of night shift pantry items </td>
+    <td>May'26</td>
+    <td class="right amt">₹830</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹830</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>26 May 2026</td>
+    <td>Communication Expenses</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of airtel TV reacharge of the company house </td>
+    <td>May'26</td>
+    <td class="right amt">₹300</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹300</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>26 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of plumbering work WC seat clening charges</td>
+    <td>May'26</td>
+    <td class="right amt">₹1,500</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,500</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>26 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of BLR Ertiga card tube change charges </td>
+    <td>May'26</td>
+    <td class="right amt">₹700</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹700</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>27 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of lemon use in office </td>
+    <td>May'26</td>
+    <td class="right amt">₹174</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹174</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>27 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of night shift pantry items </td>
+    <td>May'26</td>
+    <td class="right amt">₹724</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹724</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>27 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of pantry items use in company house </td>
+    <td>May'26</td>
+    <td class="right amt">₹862</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹862</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>27 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>If you need any information regarding this expense of Ravinder, please contact Ravinder.</td>
+    <td>May'26</td>
+    <td class="right amt">₹190</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹190</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>28 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of night shift pantry items </td>
+    <td>May'26</td>
+    <td class="right amt">₹530</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹530</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>28 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of GGN car puncture charges</td>
+    <td>May'26</td>
+    <td class="right amt">₹300</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹300</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>28 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of gas cylender use on the 2nd floor </td>
+    <td>May'26</td>
+    <td class="right amt">₹1,750</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,750</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>28 May 2026</td>
+    <td>Repair and maintanance</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of purchase plumbing items use in basement floor </td>
+    <td>May'26</td>
+    <td class="right amt">₹1,770</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,770</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>28 May 2026</td>
+    <td>Repair and maintanance</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of plumbing items brass holder and plumber charges</td>
+    <td>May'26</td>
+    <td class="right amt">₹510</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹510</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>29 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of night shift pantry items </td>
+    <td>May'26</td>
+    <td class="right amt">₹764</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹764</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>29 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>If you need any information regarding this expense of Ravinder, please contact Ravinder.</td>
+    <td>May'26</td>
+    <td class="right amt">₹859</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹859</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>30 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of lemon use in office </td>
+    <td>May'26</td>
+    <td class="right amt">₹500</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹500</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>30 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of night shift pantry items </td>
+    <td>May'26</td>
+    <td class="right amt">₹557</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹557</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>30 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of BRV car petrol</td>
+    <td>May'26</td>
+    <td class="right amt">₹1,000</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,000</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>30 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of GGN car petrol charges </td>
+    <td>May'26</td>
+    <td class="right amt">₹3,237</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3,237</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>31 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of pantry items use in company house </td>
+    <td>May'26</td>
+    <td class="right amt">₹1,051</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,051</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>31 May 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Suneel</td>
+    <td>The expenses of pest control on the ground floor</td>
+    <td>May'26</td>
+    <td class="right amt">₹1,900</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,900</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>19 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Petty Cash Ravindra</td>
+    <td>Snacks for Prime Center event</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹4,725</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹4,725</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>08 May 2026</td>
+    <td>Travelling Expenses</td>
+    <td>Petty Cash Ravindra</td>
+    <td>Cab for Manan Sir </td>
+    <td>May'26</td>
+    <td class="right amt">₹6,400</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹6,400</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>07 May 2026</td>
+    <td>Travelling Expenses</td>
+    <td>Petty Cash Ravindra</td>
+    <td>Cab for Manan Sir </td>
+    <td>May'26</td>
+    <td class="right amt">₹5,200</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹5,200</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>06 May 2026</td>
+    <td>Travelling Expenses</td>
+    <td>Petty Cash Ravindra</td>
+    <td>Cab for Manan Sir </td>
+    <td>May'26</td>
+    <td class="right amt">₹6,400</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹6,400</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>05 May 2026</td>
+    <td>Travelling Expenses</td>
+    <td>Petty Cash Ravindra</td>
+    <td>Cab for Manan Sir </td>
+    <td>May'26</td>
+    <td class="right amt">₹3,250</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3,250</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>01 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of automatic hand dryer machine use in 2nd floor washroom</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹4,349</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹4,349</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>02 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pantry items use in night shift team </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹625</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹625</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>03 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of car window Sun sgades use in BLR car </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹759</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹759</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>03 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of petrol for GGN Ertiga car </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹3,098</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3,098</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>03 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of vegetables use in company house </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,096</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,096</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>05 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of vegetables use in company house </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹976</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹976</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>05 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of petrol for BLR Ertiga car </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹3,443</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3,443</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>06 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of lunch for new joiners </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹534</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹534</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>06 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pantry items use in night shift team </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹625</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹625</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>07 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pantry items use in night shift team </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,007</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,007</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>08 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of petrol for GGN Ertiga car </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹3,516</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3,516</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>09 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This expenses by Ravinder </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,138</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,138</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>09 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pantry items use in night shift team </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,168</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,168</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>10 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pantry items use in night shift team </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹656</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹656</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>10 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This expenses by Ravinder </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹654</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹654</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>13 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of vegetables use in company house </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹778</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹778</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>13 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of sticker use in center</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹250</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹250</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>13 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This expenses by Ravinder </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹851</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹851</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>13 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This expenses by Ravinder </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹989</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹989</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>13 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pantry items use in night shift team </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹511</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹511</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>13 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of petrol for BLR Ertiga car </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹3,726</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3,726</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>14 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of basic medicine use in office </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,102</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,102</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>14 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of Zip pouch use in center </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹894</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹894</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>14 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of eraser use in center </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹199</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹199</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>14 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of petrol for GGN Ertiga car </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹3,439</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3,439</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>15 Apr 2026</td>
+    <td>Water Expenses</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of water bill in BLR guest house </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹320</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹320</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>15 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of internet bill use in company house Gurgaon</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,178</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,178</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>15 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This expenses by Ravinder </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,981</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,981</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>15 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of Graph sheet packet use in center</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹209</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹209</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>15 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This expenses by Ravinder </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹928</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹928</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>15 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of NCRT books use in center</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹620</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹620</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>15 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This expenses by Ravinder </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹2,574</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹2,574</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>15 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This expenses by Ravinder </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹719</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹719</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>15 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This expenses by Ravinder </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹806</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹806</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>15 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pantry items use in night shift team </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹734</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹734</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>16 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of gift pencils use in center </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹550</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹550</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>16 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of students activity items use in center </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹920</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹920</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>16 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pantry items use in night shift team </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹702</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹702</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>16 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of students gift use in center</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹12,765</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹12,765</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>17 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of disposable cups used in office</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹640</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹640</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>17 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of wall watch use in center </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹300</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹300</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>17 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of Zip pouch use in center </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹300</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹300</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>17 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of empty food boxes use in center</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹900</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹900</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>17 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This expenses by Ravinder </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,601</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,601</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>17 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of vegetables use in company house </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹445</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹445</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>18 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of cookies biscuit used in center event</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,782</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,782</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>18 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pantry items use in night shift team </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹447</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹447</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>19 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of petrol for GGN Ertiga car </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹3,258</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3,258</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>20 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This expenses by Ravinder </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,113</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,113</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>20 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This expenses by Ravinder </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹392</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹392</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>20 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This expenses by Ravinder </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹311</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹311</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>20 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This expenses by Ravinder </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,113</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,113</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>20 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of wood coster use in center </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹610</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹610</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>21 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of vegetables use in company house </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹803</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹803</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>21 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pantry items use in night shift team </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,225</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,225</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>22 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pantry items use in night shift team </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹457</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹457</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>22 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of water bill in BLR guest house </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹268</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹268</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>22 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This expenses by Ravinder </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹604</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹604</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>23 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of airtel landline use in center </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹589</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹589</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>23 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of company house electricity bill payment</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹7,636</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹7,636</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>23 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pantry items use in night shift team </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,048</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,048</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>23 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of vegetables use in company house </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,265</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,265</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>23 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of petrol for GGN Ertiga car </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹3,000</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3,000</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>23 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of petrol for BLR Ertiga car </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹3,555</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3,555</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>24 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pantry items use in night shift team </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹852</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹852</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>25 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of generator diesel use</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹6,000</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹6,000</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>28 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pantry items use in night shift team </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,012</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,012</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>26 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of vegetables use in company house </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,175</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,175</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>27 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This expenses by Ravinder </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹572</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹572</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>27 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This expenses by Ravinder </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹248</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹248</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>27 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This expenses by Ravinder </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,352</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,352</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>27 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pantry items use in night shift team </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹494</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹494</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>27 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This expenses by Ravinder </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,046</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,046</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>28 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pantry items use in night shift team </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,012</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,012</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>28 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of vegetables use in company house </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,910</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,910</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>29 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of Air plug Air freshner use in center </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹772</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹772</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>29 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of petrol for GGN Ertiga car </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹3,475</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3,475</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>30 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pantry items use in night shift team </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹636</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹636</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>30 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of MTG workbooks use in center </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,400</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,400</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>30 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of M fold tissue and dispenser use in office </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹3,900</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3,900</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>30 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of NCRT books use in center </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹384</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹384</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>30 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This expenses by Ravinder </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹543</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹543</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>30 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of petrol for BLR Ertiga car </td>
+    <td>Apr'26</td>
+    <td class="right amt">₹3,343</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3,343</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>01 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of vegetables use in company house </td>
+    <td>May'26</td>
+    <td class="right amt">₹918</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹918</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>03 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of vegetables use in company house </td>
+    <td>May'26</td>
+    <td class="right amt">₹1,330</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,330</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>07 May 2026</td>
+    <td>Communication</td>
+    <td>Credit Card Suneel</td>
+    <td>This is expenses by Ravinder </td>
+    <td>May'26</td>
+    <td class="right amt">₹9,070</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹9,070</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>04 May 2026</td>
+    <td>Travelling Expenses</td>
+    <td>Credit Card Suneel</td>
+    <td>This is expenses by Ravinder </td>
+    <td>May'26</td>
+    <td class="right amt">₹2,502</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹2,502</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>04 May 2026</td>
+    <td>Travelling Expenses</td>
+    <td>Credit Card Suneel</td>
+    <td>This is expenses by Ravinder </td>
+    <td>May'26</td>
+    <td class="right amt">₹654</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹654</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>05 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of Life Skills Educational Toys use in center </td>
+    <td>May'26</td>
+    <td class="right amt">₹949</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹949</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>04 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This is expenses by Ravinder </td>
+    <td>May'26</td>
+    <td class="right amt">₹464</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹464</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>04 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This is expenses by Ravinder </td>
+    <td>May'26</td>
+    <td class="right amt">₹1,764</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,764</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>04 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This is expenses by Ravinder </td>
+    <td>May'26</td>
+    <td class="right amt">₹321</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹321</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>04 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pantry items use in night shift team </td>
+    <td>May'26</td>
+    <td class="right amt">₹1,004</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,004</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>06 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of petrol for GGN Ertiga car </td>
+    <td>May'26</td>
+    <td class="right amt">₹2,960</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹2,960</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>06 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This is expenses by Ravinder </td>
+    <td>May'26</td>
+    <td class="right amt">₹1,115</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,115</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>06 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pantry items use in night shift team </td>
+    <td>May'26</td>
+    <td class="right amt">₹608</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹608</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>06 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of lunch for new joiners </td>
+    <td>May'26</td>
+    <td class="right amt">₹294</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹294</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>07 May 2026</td>
+    <td>Electricity Expenses</td>
+    <td>Credit Card Suneel</td>
+    <td>This is expenses by Ravinder </td>
+    <td>May'26</td>
+    <td class="right amt">₹4,406</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹4,406</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>07 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This is expenses by Ravinder </td>
+    <td>May'26</td>
+    <td class="right amt">₹883</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹883</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>09 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of vegetables use in company house </td>
+    <td>May'26</td>
+    <td class="right amt">₹1,255</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,255</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>09 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of vegetables use in company house </td>
+    <td>May'26</td>
+    <td class="right amt">₹473</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹473</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>10 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of butter and bread use in office</td>
+    <td>May'26</td>
+    <td class="right amt">₹458</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹458</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>11 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This espenses by Ajay IT BLR </td>
+    <td>May'26</td>
+    <td class="right amt">₹500</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹500</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>11 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This espenses by Ajay IT BLR </td>
+    <td>May'26</td>
+    <td class="right amt">₹24</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹24</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>16 May 2026</td>
+    <td>Communication</td>
+    <td>Credit Card Suneel</td>
+    <td>This is expenses by Ravinder </td>
+    <td>May'26</td>
+    <td class="right amt">₹1,738</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,738</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>21 May 2026</td>
+    <td>Communication</td>
+    <td>Credit Card Suneel</td>
+    <td>This is expenses by Ravinder </td>
+    <td>May'26</td>
+    <td class="right amt">₹9,277</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹9,277</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>11 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This is expenses by Ravinder </td>
+    <td>May'26</td>
+    <td class="right amt">₹1,183</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,183</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>11 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This is expenses by Ravinder </td>
+    <td>May'26</td>
+    <td class="right amt">₹642</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹642</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>11 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pantry items use in night shift team </td>
+    <td>May'26</td>
+    <td class="right amt">₹917</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹917</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>11 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of vegetables use in company house </td>
+    <td>May'26</td>
+    <td class="right amt">₹1,291</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,291</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>11 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pickle use in office </td>
+    <td>May'26</td>
+    <td class="right amt">₹2,800</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹2,800</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>11 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of lunch for new joiners </td>
+    <td>May'26</td>
+    <td class="right amt">₹534</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹534</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>11 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This espenses by Ajay IT BLR </td>
+    <td>May'26</td>
+    <td class="right amt">₹10</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹10</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>12 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of petrol for BLR Ertiga car </td>
+    <td>May'26</td>
+    <td class="right amt">₹3,651</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3,651</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>12 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of kitchen items purchase and use in BLR guest house </td>
+    <td>May'26</td>
+    <td class="right amt">₹3,279</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3,279</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>05 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This espenses by Ajay IT BLR </td>
+    <td>May'26</td>
+    <td class="right amt">₹17</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹17</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>16 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of airtel internet use in company house </td>
+    <td>May'26</td>
+    <td class="right amt">₹1,179</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,179</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>13 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This is expenses by Ravinder </td>
+    <td>May'26</td>
+    <td class="right amt">₹1,066</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,066</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>13 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pantry items use in night shift team </td>
+    <td>May'26</td>
+    <td class="right amt">₹1,464</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,464</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>13 May 2026</td>
+    <td>Boarding & Lodging</td>
+    <td>Credit Card Suneel</td>
+    <td>This is expenses by Ravinder </td>
+    <td>May'26</td>
+    <td class="right amt">₹9,450</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹9,450</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>14 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of kids wrist band use in center </td>
+    <td>May'26</td>
+    <td class="right amt">₹720</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹720</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>14 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of spinner use in center </td>
+    <td>May'26</td>
+    <td class="right amt">₹328</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹328</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>15 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of kids gift keychain use in center </td>
+    <td>May'26</td>
+    <td class="right amt">₹900</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹900</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>14 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of Tic-Toe game use in center </td>
+    <td>May'26</td>
+    <td class="right amt">₹142</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹142</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>14 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of wooden photo frame use in center </td>
+    <td>May'26</td>
+    <td class="right amt">₹899</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹899</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>14 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This is expenses by Ravinder </td>
+    <td>May'26</td>
+    <td class="right amt">₹877</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹877</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>14 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This is expenses by Ravinder </td>
+    <td>May'26</td>
+    <td class="right amt">₹745</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹745</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>14 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of vegetables use in company house </td>
+    <td>May'26</td>
+    <td class="right amt">₹441</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹441</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>14 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of vegetables use in company house </td>
+    <td>May'26</td>
+    <td class="right amt">₹440</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹440</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>14 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pantry items use in night shift team </td>
+    <td>May'26</td>
+    <td class="right amt">₹1,038</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,038</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>14 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of petrol for GGN Ertiga car </td>
+    <td>May'26</td>
+    <td class="right amt">₹3,299</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3,299</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>14 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of lunch for new joiners </td>
+    <td>May'26</td>
+    <td class="right amt">₹294</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹294</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>15 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This is expenses by Ravinder </td>
+    <td>May'26</td>
+    <td class="right amt">₹975</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹975</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>15 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This is expenses by Ravinder </td>
+    <td>May'26</td>
+    <td class="right amt">₹767</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹767</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>15 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This is expenses by Ravinder </td>
+    <td>May'26</td>
+    <td class="right amt">₹142</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹142</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>15 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of lunch for new joiners </td>
+    <td>May'26</td>
+    <td class="right amt">₹294</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹294</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>16 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of vegetables use in company house </td>
+    <td>May'26</td>
+    <td class="right amt">₹1,177</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,177</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>17 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of vegetables use in company house </td>
+    <td>May'26</td>
+    <td class="right amt">₹296</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹296</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>17 May 2026</td>
+    <td>Water Expenses</td>
+    <td>Credit Card Suneel</td>
+    <td>This is expenses by Ravinder </td>
+    <td>May'26</td>
+    <td class="right amt">₹492</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹492</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>18 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of company house kitchen items purchase </td>
+    <td>May'26</td>
+    <td class="right amt">₹7,076</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹7,076</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>18 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This is expenses by Ravinder </td>
+    <td>May'26</td>
+    <td class="right amt">₹462</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹462</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>18 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This is expenses by Ravinder </td>
+    <td>May'26</td>
+    <td class="right amt">₹1,689</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,689</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>18 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pantry items use in night shift team </td>
+    <td>May'26</td>
+    <td class="right amt">₹874</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹874</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>18 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of vegetables use in company house </td>
+    <td>May'26</td>
+    <td class="right amt">₹744</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹744</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>18 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of petrol for GGN Ertiga car </td>
+    <td>May'26</td>
+    <td class="right amt">₹3,310</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3,310</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>18 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of vegetables use in company house </td>
+    <td>May'26</td>
+    <td class="right amt">₹673</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹673</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>18 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of lunch for new joiners </td>
+    <td>May'26</td>
+    <td class="right amt">₹775</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹775</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>19 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pen stand use in center </td>
+    <td>May'26</td>
+    <td class="right amt">₹299</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹299</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>19 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pantry items use in night shift team </td>
+    <td>May'26</td>
+    <td class="right amt">₹299</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹299</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>19 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of comforter use in company house </td>
+    <td>May'26</td>
+    <td class="right amt">₹1,541</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,541</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>19 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of vegetables use in company house </td>
+    <td>May'26</td>
+    <td class="right amt">₹1,713</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,713</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>20 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pantry items use in night shift team </td>
+    <td>May'26</td>
+    <td class="right amt">₹862</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹862</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>20 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of watch and head dry machine use in company house </td>
+    <td>May'26</td>
+    <td class="right amt">₹4,528</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹4,528</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>20 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This is expenses by Ravinder </td>
+    <td>May'26</td>
+    <td class="right amt">₹225</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹225</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>20 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of kitchen for company house </td>
+    <td>May'26</td>
+    <td class="right amt">₹2,448</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹2,448</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>21 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of airtel landline on the ground floor </td>
+    <td>May'26</td>
+    <td class="right amt">₹589</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹589</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>21 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of mini art kits for use in center </td>
+    <td>May'26</td>
+    <td class="right amt">₹618</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹618</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>21 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of explorer gemoetry box use in center </td>
+    <td>May'26</td>
+    <td class="right amt">₹678</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹678</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>21 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of ipad use in legal team </td>
+    <td>May'26</td>
+    <td class="right amt">₹88,976</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹88,976</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>21 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of Tic-Toe game use in center </td>
+    <td>May'26</td>
+    <td class="right amt">₹251</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹251</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>21 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of penting coaster use in center </td>
+    <td>May'26</td>
+    <td class="right amt">₹715</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹715</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>21 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of air plug room freshener use in center</td>
+    <td>May'26</td>
+    <td class="right amt">₹932</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹932</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>21 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This is expenses by Ravinder </td>
+    <td>May'26</td>
+    <td class="right amt">₹238</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹238</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>21 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>This is expenses by Ravinder </td>
+    <td>May'26</td>
+    <td class="right amt">₹394</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹394</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>21 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of pantry items use in night shift team </td>
+    <td>May'26</td>
+    <td class="right amt">₹776</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹776</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>21 May 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Suneel</td>
+    <td>The expenses of petrol for GGN Ertiga car </td>
+    <td>May'26</td>
+    <td class="right amt">₹3,299</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3,299</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>01 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Ravindra</td>
+    <td>CUE LEARN PVT LTD
+AMAZON PAY INDIA PRIVATETBangalore</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹410</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹410</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>02 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Ravindra</td>
+    <td>BLINK COMMERCE PVT LTDBANGALORE</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,093</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,093</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>03 Apr 2026</td>
+    <td>Communication Expenses</td>
+    <td>Credit Card Ravindra</td>
+    <td>PYU*BHARTI AIRTEL LIMIWWW.AIRTEL</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹9,691</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹9,691</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>04 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Ravindra</td>
+    <td>AMAZON PAY INDIA PRIVATETBangalore</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹-349</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹-349</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>06 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Ravindra</td>
+    <td>BLINK COMMERCE PVT LTDBANGALORE</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,885</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,885</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>06 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Ravindra</td>
+    <td>BLINK COMMERCE PVT LTDBANGALORE</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹441</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹441</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>07 Apr 2026</td>
+    <td>Office Equipments</td>
+    <td>Credit Card Ravindra</td>
+    <td>AMAZON PAY INDIA PRIVATETBangalore</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹12,078</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹12,078</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>07 Apr 2026</td>
+    <td>Office Equipments</td>
+    <td>Credit Card Ravindra</td>
+    <td>AMAZON PAY INDIA PRIVATETBangalore</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹19,978</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹19,978</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>07 Apr 2026</td>
+    <td>Office Equipments</td>
+    <td>Credit Card Ravindra</td>
+    <td>AMAZON PAY INDIA PRIVATETBangalore</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹9,028</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹9,028</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>08 Apr 2026</td>
+    <td>Communication Expenses</td>
+    <td>Credit Card Ravindra</td>
+    <td>PYU*BHARTI AIRTEL LIMIWWW.AIRTEL</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,769</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,769</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>08 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Ravindra</td>
+    <td>ZEPTO MARKETPLACE PRIVATEBangalore</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,016</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,016</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>08 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Ravindra</td>
+    <td>BLINK COMMERCE PVT LTDBANGALORE</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹621</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹621</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>08 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Ravindra</td>
+    <td>BlinkitBANGALORE</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,227</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,227</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>08 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Ravindra</td>
+    <td>ALWAR SWEETS NAMKEENGURGAON</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,250</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,250</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>09 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Ravindra</td>
+    <td>BlinkitBANGALORE</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,138</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,138</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>09 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Ravindra</td>
+    <td>BlinkitBANGALORE</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹2,023</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹2,023</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>09 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Ravindra</td>
+    <td>WWW PHONEPE COMGURGAON</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹3,560</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3,560</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>09 Apr 2026</td>
+    <td>Office Equipments</td>
+    <td>Credit Card Ravindra</td>
+    <td>FLIPKART PAYMENTSBANGALORE</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹25,335</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹25,335</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>10 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Ravindra</td>
+    <td>Razorpay PaymentsBANGALORE</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹-1,138</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹-1,138</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>11 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Ravindra</td>
+    <td>CONNAUGHT PLAZA RESTAUGURGAON</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹8,033</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹8,033</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>11 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Ravindra</td>
+    <td>DOMINOS PIZZAGURGAON</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹8,961</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹8,961</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>22 Apr 2026</td>
+    <td>Office Expense</td>
+    <td>Credit Card Ravindra</td>
+    <td>Cashback_Business_Expenses</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹-1,500</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹-1,500</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>12 Apr 2026</td>
+    <td>Software-Tech cost</td>
+    <td>Credit Card Ravindra</td>
+    <td>CUE LEARN PVT LTD
+POST-BRIDGE.COM/BBOWMANVILL</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹2,690</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹2,690</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>12 Apr 2026</td>
+    <td>Software-Tech cost</td>
+    <td>Credit Card Ravindra</td>
+    <td>APIFY* SUBSCRIPTIONPRAGUE</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹2,690</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹2,690</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>13 Apr 2026</td>
+    <td>Software-Tech cost</td>
+    <td>Credit Card Ravindra</td>
+    <td>POST-BRIDGE.COM/BBOWMANVILL</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹463</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹463</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>13 Apr 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>IGST-VPS2710438566976-RATE 18.0 -06 (Ref# VT261040075036010000104)</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹12</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹12</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>13 Apr 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>IGST-VPS2710438566977-RATE 18.0 -06 (Ref# VT261040075036230000172)</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹2</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹2</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>13 Apr 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>IGST-VPS2710438566982-RATE 18.0 -06 (Ref# VT261040075036590000073)</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹12</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹12</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>26 Apr 2026</td>
+    <td>Software-Tech cost</td>
+    <td>Credit Card Ravindra</td>
+    <td>REDDIT INC ADSREDDIT.COM</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹601</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹601</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>26 Apr 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>IGST-VPS2711774914110-RATE 18.0 -06 (Ref# VT261170075037340000082)</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹3</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>27 Apr 2026</td>
+    <td>Software-Tech cost</td>
+    <td>Credit Card Ravindra</td>
+    <td>REDDIT INC ADSREDDIT.COM</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹671</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹671</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>28 Apr 2026</td>
+    <td>Software-Tech cost</td>
+    <td>Credit Card Ravindra</td>
+    <td>REDDIT INC ADSREDDIT.COM</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹1,457</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,457</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>28 Apr 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>IGST-VPS2711977256828-RATE 18.0 -06 (Ref# VT261190075035090000078)</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹3</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>28 Apr 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>IGST-VPS2711977256829-RATE 18.0 -06 (Ref# VT261190075035500000225)</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹7</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹7</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>28 Apr 2026</td>
+    <td>Software-Tech cost</td>
+    <td>Credit Card Ravindra</td>
+    <td>REDDIT INC ADSREDDIT.COM</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹2,374</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹2,374</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>29 Apr 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>IGST-VPS2712080719742-RATE 18.0 -06 (Ref# VT261200075033730000131)</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹11</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹11</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>30 Apr 2026</td>
+    <td>Software-Tech cost</td>
+    <td>Credit Card Ravindra</td>
+    <td>REDDIT INC ADSREDDIT.COM</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹6,444</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹6,444</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>01 May 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>CONSOLIDATED FCY MARKUP FEE (Ref# VT261220075041290000011)</td>
+    <td>Apr'26</td>
+    <td class="right amt">₹435</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹435</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>02 May 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>Cashback_Business_Expenses</td>
+    <td>May'26</td>
+    <td class="right amt">₹751</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹751</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>08 May 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>NEFT CREDIT CARD PAYMENT HSBC BANK (Ref# 00000000000508017150113)</td>
+    <td>May'26</td>
+    <td class="right amt">₹23,756</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹23,756</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>01 May 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>IGST-VPS2712288839552 (Rate 18.0)</td>
+    <td>May'26</td>
+    <td class="right amt">₹29</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹29</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>01 May 2026</td>
+    <td>Software-Tech cost</td>
+    <td>Credit Card Ravindra</td>
+    <td>DANSUGCDANSUGC.CO</td>
+    <td>May'26</td>
+    <td class="right amt">₹9,534</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹9,534</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>01 May 2026</td>
+    <td>Software-Tech cost</td>
+    <td>Credit Card Ravindra</td>
+    <td>GOOGLE*CLOUD 73WWC6 SUPPORT.GO</td>
+    <td>May'26</td>
+    <td class="right amt">₹3,607</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3,607</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>02 May 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>IGST-VPS2712390030414 (Rate 18.0)</td>
+    <td>May'26</td>
+    <td class="right amt">₹43</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹43</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>02 May 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>IGST-VPS2712390030415 (Rate 18.0)</td>
+    <td>May'26</td>
+    <td class="right amt">₹16</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹16</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>03 May 2026</td>
+    <td>Software-Tech cost</td>
+    <td>Credit Card Ravindra</td>
+    <td>REDDIT INC ADS</td>
+    <td>May'26</td>
+    <td class="right amt">₹1,767</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,767</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>04 May 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>IGST-VPS2712594533215 (Rate 18.0)</td>
+    <td>May'26</td>
+    <td class="right amt">₹8</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹8</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>06 May 2026</td>
+    <td>Software-Tech cost</td>
+    <td>Credit Card Ravindra</td>
+    <td>GITHUB, INC.</td>
+    <td>May'26</td>
+    <td class="right amt">₹4,584</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹4,584</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>07 May 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>IGST-VPS2712811676741 (Rate 18.0)</td>
+    <td>May'26</td>
+    <td class="right amt">₹21</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹21</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>11 May 2026</td>
+    <td>Software-Tech cost</td>
+    <td>Credit Card Ravindra</td>
+    <td>TIKTOK ADS</td>
+    <td>May'26</td>
+    <td class="right amt">₹9,469</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹9,469</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>12 May 2026</td>
+    <td>Software-Tech cost</td>
+    <td>Credit Card Ravindra</td>
+    <td>APIFY* INV#20260512095 PRAGUE</td>
+    <td>May'26</td>
+    <td class="right amt">₹3,247</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3,247</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>12 May 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>IGST-VPS2713315963573 (Rate 18.0)</td>
+    <td>May'26</td>
+    <td class="right amt">₹43</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹43</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>12 May 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>IGST-VPS2713315963580 (Rate 18.0)</td>
+    <td>May'26</td>
+    <td class="right amt">₹15</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹15</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>12 May 2026</td>
+    <td>Software-Tech cost</td>
+    <td>Credit Card Ravindra</td>
+    <td>REDDIT INC ADS</td>
+    <td>May'26</td>
+    <td class="right amt">₹6,351</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹6,351</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>12 May 2026</td>
+    <td>Software-Tech cost</td>
+    <td>Credit Card Ravindra</td>
+    <td>OPENAI</td>
+    <td>May'26</td>
+    <td class="right amt">₹953</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹953</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>12 May 2026</td>
+    <td>Software-Tech cost</td>
+    <td>Credit Card Ravindra</td>
+    <td>OPENAI *CHATGPT SUBSCRIPTION</td>
+    <td>May'26</td>
+    <td class="right amt">₹2,250</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹2,250</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>13 May 2026</td>
+    <td>Software-Tech cost</td>
+    <td>Credit Card Ravindra</td>
+    <td>POST-BRIDGE.COM/BBOWMANVILL</td>
+    <td>May'26</td>
+    <td class="right amt">₹3,256</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹3,256</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>13 May 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>IGST-VPS2713417959991 (Rate 18.0)</td>
+    <td>May'26</td>
+    <td class="right amt">₹29</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹29</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>13 May 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>IGST-VPS2713417959998 (Rate 18.0)</td>
+    <td>May'26</td>
+    <td class="right amt">₹4</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹4</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>13 May 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>IGST-VPS2713417960001 (Rate 18.0)</td>
+    <td>May'26</td>
+    <td class="right amt">₹10</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹10</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>13 May 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>IGST-VPS2713417960006 (Rate 18.0)</td>
+    <td>May'26</td>
+    <td class="right amt">₹15</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹15</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>21 May 2026</td>
+    <td>Software-Tech cost</td>
+    <td>Credit Card Ravindra</td>
+    <td>REEL.FARM</td>
+    <td>May'26</td>
+    <td class="right amt">₹1,834</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,834</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>22 May 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>IGST-VPS2714362049859 (Rate 18.0)</td>
+    <td>May'26</td>
+    <td class="right amt">₹8</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹8</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>23 May 2026</td>
+    <td>Software-Tech cost</td>
+    <td>Credit Card Ravindra</td>
+    <td>ELEVENLABS.IO</td>
+    <td>May'26</td>
+    <td class="right amt">₹482</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹482</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>24 May 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>IGST-VPS2714567268914 (Rate 18.0)</td>
+    <td>May'26</td>
+    <td class="right amt">₹2</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹2</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>28 May 2026</td>
+    <td>Software-Tech cost</td>
+    <td>Credit Card Ravindra</td>
+    <td>RESEND</td>
+    <td>May'26</td>
+    <td class="right amt">₹1,916</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,916</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>28 May 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>IGST-VPS2714976988909 (Rate 18.0)</td>
+    <td>May'26</td>
+    <td class="right amt">₹9</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹9</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>28 May 2026</td>
+    <td>Software-Tech cost</td>
+    <td>Credit Card Ravindra</td>
+    <td>DANSUGCDANSUGC.CO</td>
+    <td>May'26</td>
+    <td class="right amt">₹9,580</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹9,580</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>28 May 2026</td>
+    <td>Software-Tech cost</td>
+    <td>Credit Card Ravindra</td>
+    <td>DANSUGCDANSUGC.CO</td>
+    <td>May'26</td>
+    <td class="right amt">₹9,580</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹9,580</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>29 May 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>IGST-VPS2715082686853 (Rate 18.0)</td>
+    <td>May'26</td>
+    <td class="right amt">₹43</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹43</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>29 May 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>IGST-VPS2715082686854 (Rate 18.0)</td>
+    <td>May'26</td>
+    <td class="right amt">₹43</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹43</td>
+  </tr><tr>
+    <td><span class="pill partial"></span></td>
+    <td></td>
+    <td>01 Jun 2026</td>
+    <td>Credit Card charges</td>
+    <td>Credit Card Ravindra</td>
+    <td>CONSOLIDATED FCY MARKUP FEE</td>
+    <td>May'26</td>
+    <td class="right amt">₹1,710</td>
+    <td class="right">₹0</td>
+    <td class="right amt">₹1,710</td>
+  </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</div>
+
 <script>
+// ===================== TAB SWITCHING =====================
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ===================== CONSOLIDATED FILTERS =====================
+const allRows = Array.from(document.querySelectorAll('#consolidatedBody tr'));
+
+function applyFilters() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const status = document.getElementById('filterStatus').value;
+  const period = document.getElementById('filterPeriod').value;
+  const gl     = document.getElementById('filterGL').value;
+
+  let visibleCount = 0;
+  let netTotal = 0;
+
+  allRows.forEach(row => {
+    const cells = row.querySelectorAll('td');
+    const rowText    = row.textContent.toLowerCase();
+    const rowStatus  = cells[0].textContent.trim();
+    const rowGL      = cells[3].textContent.trim();
+    const rowPeriod  = cells[6].textContent.trim();
+    const amtText    = cells[7].textContent.replace(/[₹,]/g, '').trim();
+
+    const matchSearch = !search || rowText.includes(search);
+    const matchStatus = !status || rowStatus === status;
+    const matchPeriod = !period || rowPeriod === period;
+    const matchGL     = !gl     || rowGL === gl;
+
+    const visible = matchSearch && matchStatus && matchPeriod && matchGL;
+    row.style.display = visible ? '' : 'none';
+    if (visible) {
+      visibleCount++;
+      netTotal += parseFloat(amtText) || 0;
+    }
+  });
+
+  document.getElementById('rowCount').textContent = visibleCount;
+  document.getElementById('filteredTotal').textContent = visibleCount < allRows.length
+    ? 'Filtered Net: ₹' + Math.round(netTotal).toLocaleString('en-IN')
+    : '';
+}
+
+function clearFilters() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('filterStatus').value = '';
+  document.getElementById('filterPeriod').value = '';
+  document.getElementById('filterGL').value = '';
+  applyFilters();
+}
+
+// ===================== SORT =====================
+let sortCol = -1, sortDir = 1;
+function sortTable(col) {
+  const tbody = document.getElementById('consolidatedBody');
+  const rows  = Array.from(tbody.querySelectorAll('tr'));
+  const ths   = document.querySelectorAll('#consolidatedTable thead th');
+
+  ths.forEach((th, i) => th.classList.remove('sort-asc', 'sort-desc'));
+  if (sortCol === col) { sortDir *= -1; } else { sortCol = col; sortDir = 1; }
+  ths[col].classList.add(sortDir === 1 ? 'sort-asc' : 'sort-desc');
+
+  rows.sort((a, b) => {
+    const aVal = a.querySelectorAll('td')[col].textContent.replace(/[₹,]/g, '').trim();
+    const bVal = b.querySelectorAll('td')[col].textContent.replace(/[₹,]/g, '').trim();
+    const aNum = parseFloat(aVal), bNum = parseFloat(bVal);
+    if (!isNaN(aNum) && !isNaN(bNum)) return (aNum - bNum) * sortDir;
+    return aVal.localeCompare(bVal) * sortDir;
+  });
+  rows.forEach(r => tbody.appendChild(r));
+}
+
+// ===================== CHARTS =====================
 const PALETTE = ["#2e6da4","#27ae60","#e67e22","#8e44ad","#c0392b","#16a085","#d35400","#2980b9","#f39c12","#1abc9c","#e74c3c","#3498db","#9b59b6","#2ecc71","#7f8c8d","#1e8bc3","#c0392b","#34495e","#e67e22"];
 function fmtINR(n) {
   if (n>=10000000) return '₹'+(n/10000000).toFixed(2)+' Cr';
